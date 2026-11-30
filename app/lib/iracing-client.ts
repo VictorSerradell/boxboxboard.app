@@ -253,6 +253,7 @@ export async function getSeriesSeasons(
         ),
         minLicenseLevel: mapLicenseLevel(s.allowed_licenses, s.license_group),
         status: mapStatus(s.fixed_setup, s.official),
+        is_demo: s.is_demo === true,
       };
     });
   } catch (err) {
@@ -802,5 +803,10 @@ export function getDemoSeries(year: number, quarter: number): any[] {
       minLicenseLevel: 2,
       race_time_descriptors: [{ repeating: true, session_minutes: 120 }],
     },
-  ];
+  ].map((s) => ({
+    ...s,
+    // Demo series use made-up series_ids (301–312) that can collide with real
+    // iRacing series, so the UI must not look up real logos for them.
+    is_demo: true,
+  }));
 }

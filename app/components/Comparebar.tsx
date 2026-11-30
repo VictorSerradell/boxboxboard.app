@@ -1,5 +1,5 @@
 "use client";
-import { displaySeriesName } from "../lib/tokens";
+import { displaySeriesName, CATEGORY_ACCENT, LICENSE_CONFIG } from "../lib/tokens";
 import { useT } from "../lib/i18n";
 // /app/components/CompareBar.tsx
 // Panel inferior fijo para comparar hasta 3 series en paralelo
@@ -10,22 +10,7 @@ import type { SeriesSeason } from "../types/iracing";
 import { getCurrentRaceWeek } from "../lib/season-week";
 import { useTheme } from "../lib/theme";
 
-const CATEGORY_ACCENT: Record<string, string> = {
-  "Sports Car": "#3B9EFF",
-  "Formula Car": "#A855F7",
-  Oval: "#F97316",
-  "Dirt Oval": "#EAB308",
-  "Dirt Road": "#22C55E",
-};
 
-const LICENSE_CONFIG = {
-  0: { label: "Rookie", color: "#FF4444" },
-  1: { label: "D", color: "#F97316" },
-  2: { label: "C", color: "#EAB308" },
-  3: { label: "B", color: "#22C55E" },
-  4: { label: "A", color: "#E8002D" },
-  5: { label: "PRO", color: "#A855F7" },
-} as const;
 
 interface Props {
   series: SeriesSeason[];

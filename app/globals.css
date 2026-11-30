@@ -29,6 +29,9 @@
   --text-faint:     #8B95A7;
   --text-dimmed:    #334155;
 
+  --badge-bg:       rgba(255,255,255,0.06);
+  --badge-border:   rgba(255,255,255,0.14);
+
   --skeleton-a:     #1C1C1C;
   --skeleton-b:     #252525;
 }
@@ -56,6 +59,9 @@
   --text-muted:     #475569;
   --text-faint:     #64748B;
   --text-dimmed:    #CBD5E1;
+
+  --badge-bg:       rgba(15,23,42,0.05);
+  --badge-border:   rgba(15,23,42,0.14);
 
   --skeleton-a:     #EBEBEF;
   --skeleton-b:     #DDDDE4;

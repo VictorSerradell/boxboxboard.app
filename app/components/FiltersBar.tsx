@@ -20,6 +20,7 @@ import type {
 import { useTheme } from "../lib/theme";
 import { useT } from "../lib/i18n";
 import { useIsMobile } from "../lib/useBreakpoint";
+import { CATEGORY_ACCENT } from "../lib/tokens";
 
 interface FiltersBarProps {
   filters: FilterState;
@@ -41,7 +42,7 @@ const LICENSES: { label: string; value: LicenseLevel; color: string }[] = [
   { label: "D", value: 1, color: "#F97316" },
   { label: "C", value: 2, color: "#EAB308" },
   { label: "B", value: 3, color: "#22C55E" },
-  { label: "A", value: 4, color: "#E8002D" },
+  { label: "A", value: 4, color: "#3B9EFF" },
 ];
 
 const STATUSES: {
@@ -49,10 +50,12 @@ const STATUSES: {
   value: SessionType;
   color: string;
 }[] = [
-  { labelKey: "fixed", value: "FIXED", color: "#E8002D" },
-  { labelKey: "open", value: "OPEN", color: "#22C55E" },
-  { labelKey: "ranked", value: "RANKED", color: "#A855F7" },
-  { labelKey: "unranked", value: "UNRANKED", color: "#777777" },
+  // Setup/status carry no colour of their own: selected chips use the
+  // neutral "selected" style so colours stay reserved for category/licence.
+  { labelKey: "fixed", value: "FIXED", color: "#94A3B8" },
+  { labelKey: "open", value: "OPEN", color: "#94A3B8" },
+  { labelKey: "ranked", value: "RANKED", color: "#94A3B8" },
+  { labelKey: "unranked", value: "UNRANKED", color: "#94A3B8" },
 ];
 
 function FiltersBar({
@@ -180,9 +183,9 @@ function FiltersBar({
           gap: 6,
           padding: "5px 12px",
           borderRadius: 20,
-          border: `1px solid ${active ? (color ?? "#3B9EFF") + "50" : c.border}`,
-          background: active ? (color ?? "#3B9EFF") + "15" : c.bg,
-          color: active ? (color ?? "#3B9EFF") : c.color,
+          border: `1px solid ${active ? (color ?? "#E8002D") + "50" : c.border}`,
+          background: active ? (color ?? "#E8002D") + "15" : c.bg,
+          color: active ? (color ?? "#E8002D") : c.color,
           fontSize: 13,
           fontWeight: 600,
           fontFamily: "var(--font-body)",
@@ -239,6 +242,7 @@ function FiltersBar({
           {chip({
             label: cat.label,
             active: safeFilters.categories.includes(cat.value),
+            color: CATEGORY_ACCENT[cat.value],
             onClick: () => toggleCategory(cat.value),
             children: (
               <span
@@ -246,8 +250,7 @@ function FiltersBar({
                   width: 7,
                   height: 7,
                   borderRadius: "50%",
-                  background: "currentColor",
-                  opacity: 0.8,
+                  background: CATEGORY_ACCENT[cat.value] ?? "currentColor",
                   flexShrink: 0,
                 }}
               />
@@ -651,7 +654,7 @@ function FiltersBar({
               borderRadius: 10,
               border: `1px solid ${activeCount > 0 ? "rgba(232,0,45,0.1)" : T.barBorder}`,
               background: activeCount > 0 ? "rgba(232,0,45,0.1)" : T.searchBg,
-              color: activeCount > 0 ? "#3B9EFF" : T.groupLabel,
+              color: activeCount > 0 ? "var(--accent)" : T.groupLabel,
               fontFamily: "var(--font-body)",
               fontWeight: 600,
               fontSize: 13,
@@ -663,7 +666,7 @@ function FiltersBar({
             {activeCount > 0 && (
               <span
                 style={{
-                  background: "#3B9EFF",
+                  background: "var(--accent)",
                   color: "white",
                   borderRadius: "50%",
                   width: 16,

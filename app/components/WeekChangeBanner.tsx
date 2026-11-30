@@ -8,15 +8,8 @@ import type { SeriesSeason } from "../types/iracing";
 import { getCurrentRaceWeek } from "../lib/season-week";
 import { useTheme } from "../lib/theme";
 import { useT } from "../lib/i18n";
-import { displaySeriesName } from "../lib/tokens";
+import { displaySeriesName, CATEGORY_ACCENT } from "../lib/tokens";
 
-const CATEGORY_ACCENT: Record<string, string> = {
-  "Sports Car": "#3B9EFF",
-  "Formula Car": "#A855F7",
-  Oval: "#F97316",
-  "Dirt Oval": "#EAB308",
-  "Dirt Road": "#22C55E",
-};
 
 const STORAGE_KEY = "boxboxboard_last_seen_week";
 

@@ -3,55 +3,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getValidToken } from "../../../lib/iracing-token";
 import { getDemoSeries } from "../../../lib/iracing-client";
+import { fetchSeriesSeasonsFromAPI } from "../../../lib/iracing-seasons-api";
+import { getSeasonByRule } from "../../../lib/iracing-season";
 
 export const dynamic = "force-dynamic";
 
-const BASE = "https://members-ng.iracing.com/data";
-
-async function fetchSeasonsFromAPI(token: string): Promise<any[] | null> {
-  try {
-    const res = await fetch(`${BASE}/series/seasons?include_series=true`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "User-Agent": "BoxBoxBoard/1.0",
-      },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) {
-      console.error("[series-seasons] iRacing status:", res.status);
-      return null;
-    }
-
-    const raw = await res.json();
-    if (!raw?.link) {
-      const arr = Array.isArray(raw) ? raw : (raw?.seasons ?? []);
-      return arr.length ? arr : null;
-    }
-
-    const s3 = await fetch(raw.link, { signal: AbortSignal.timeout(20000) });
-    if (!s3.ok) {
-      console.error("[series-seasons] S3 status:", s3.status);
-      return null;
-    }
-
-    const data = await s3.json();
-    const arr = Array.isArray(data) ? data : (data?.seasons ?? []);
-    return arr.length ? arr : null;
-  } catch (e: any) {
-    console.error("[series-seasons] fetch error:", e.message);
-    return null;
-  }
-}
-
 export async function GET(request: NextRequest) {
   const qs = request.nextUrl.searchParams;
-  const year = Number(qs.get("season_year") ?? 2026);
-  const quarter = Number(qs.get("season_quarter") ?? 2);
+  const fallback = getSeasonByRule();
+  const year = Number(qs.get("season_year") ?? fallback.season_year);
+  const quarter = Number(qs.get("season_quarter") ?? fallback.season_quarter);
 
   // Try with auth token first
   const { token, setCookieHeader } = await getValidToken(request);
   if (token) {
-    const series = await fetchSeasonsFromAPI(token);
+    const series = await fetchSeriesSeasonsFromAPI(token);
     if (series) {
       console.log(`[series-seasons] fetched ${series.length} series`);
       logDebug(series);

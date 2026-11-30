@@ -1,27 +1,28 @@
 // /app/api/iracing/current-season/route.ts
+// Current iRacing season and race week. Uses the iRacing API when the user has
+// a session, otherwise the fallback rule in lib/iracing-season.
+
 import { NextRequest, NextResponse } from "next/server";
+import { getValidToken } from "../../../lib/iracing-token";
+import { fetchSeriesSeasonsFromAPI } from "../../../lib/iracing-seasons-api";
+import {
+  deriveCurrentSeason,
+  getCurrentSeasonByRule,
+} from "../../../lib/iracing-season";
 
-// Official iRacing season start dates + quarter
-// Format: [year, quarter, month (1-indexed), day]
-const SEASON_STARTS: [number, number, number, number][] = [
-  [2026, 3, 6, 16], // S3 2026 starts June 16
-  [2026, 2, 3, 11], // S2 2026 starts March 11
-  [2026, 1, 1,  6], // S1 2026 starts January 6
-];
+export const dynamic = "force-dynamic";
 
-export async function GET(_request: NextRequest) {
-  const now = new Date();
-  for (const [y, q, m, d] of SEASON_STARTS) {
-    const start = new Date(y, m - 1, d);
-    if (now >= start) {
-      return NextResponse.json(
-        { season_year: y, season_quarter: q },
-        { headers: { 'Cache-Control': 'no-store' } }
-      );
-    }
+export async function GET(request: NextRequest) {
+  const headers: Record<string, string> = { "Cache-Control": "no-store" };
+
+  const { token, setCookieHeader } = await getValidToken(request);
+  if (setCookieHeader) headers["Set-Cookie"] = setCookieHeader;
+
+  if (token) {
+    const seasons = await fetchSeriesSeasonsFromAPI(token);
+    const fromApi = seasons ? deriveCurrentSeason(seasons) : null;
+    if (fromApi) return NextResponse.json(fromApi, { headers });
   }
-  return NextResponse.json(
-    { season_year: 2026, season_quarter: 2 },
-    { headers: { 'Cache-Control': 'no-store' } }
-  );
+
+  return NextResponse.json(getCurrentSeasonByRule(), { headers });
 }

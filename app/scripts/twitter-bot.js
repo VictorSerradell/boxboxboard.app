@@ -19,27 +19,26 @@ const BBB_URL = process.env.BBB_API_URL ?? "https://www.boxboxboard.app";
 
 const MAX_TWEET_LENGTH = 280;
 
-function getCurrentQuarter() {
-  const now = new Date();
-  const m = now.getMonth() + 1;
-  const d = now.getDate();
+// Season and week come from BoxBoxBoard itself (/api/iracing/current-season),
+// which is the single source of truth for the iRacing calendar.
+let CURRENT_SEASON = null;
 
-  if (m < 3 || (m === 3 && d < 11))
-    return { year: now.getFullYear(), quarter: 1 };
-  if (m < 6 || (m === 6 && d < 10))
-    return { year: now.getFullYear(), quarter: 2 };
-  if (m < 9 || (m === 9 && d < 9))
-    return { year: now.getFullYear(), quarter: 3 };
-  return { year: now.getFullYear(), quarter: 4 };
+async function loadCurrentSeason() {
+  const res = await fetch(`${BBB_URL}/api/iracing/current-season`);
+  if (!res.ok) {
+    throw new Error(`current-season error: ${res.status} ${res.statusText}`);
+  }
+  const data = await res.json();
+  CURRENT_SEASON = {
+    year: data.season_year,
+    quarter: data.season_quarter,
+    week: data.race_week, // 0-indexed, null outside the 12 race weeks
+  };
+  return CURRENT_SEASON;
 }
 
-function getCurrentWeekNum(year, quarter) {
-  const startDates = { 1: "-01-07", 2: "-03-11", 3: "-06-10", 4: "-09-09" };
-  const start = new Date(`${year}${startDates[quarter]}`);
-  const now = new Date();
-  const msPerWeek = 7 * 24 * 60 * 60 * 1000;
-  let week = Math.floor((now - start) / msPerWeek);
-  return Math.max(0, Math.min(week, 11)); // iRacing suele tener 12 semanas
+function getCurrentQuarter() {
+  return { year: CURRENT_SEASON.year, quarter: CURRENT_SEASON.quarter };
 }
 
 async function fetchSeries(year, quarter) {
@@ -155,12 +154,16 @@ function composeNewSeasonTweet() {
 async function main() {
   const now = new Date();
   const dayOfWeek = now.getDay(); // 0=Dom, 2=Mar, 5=Vie
-  const { year, quarter } = getCurrentQuarter();
-  const weekNum = getCurrentWeekNum(year, quarter);
+  const { year, quarter, week: weekNum } = await loadCurrentSeason();
 
   console.log(
     `🚀 Bot started | Day: ${dayOfWeek} | Season: S${quarter} ${year} | Week: ${weekNum}`,
   );
+
+  if (weekNum === null || weekNum === undefined) {
+    console.log("⚠️ Outside the 12 race weeks, no tweet today");
+    return;
+  }
 
   let series = [];
   try {

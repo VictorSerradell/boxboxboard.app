@@ -13,7 +13,14 @@ import {
   Download,
   Calendar,
   Check,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
+import { useIsMobile } from "../lib/useBreakpoint";
+import { getNextRaceCountdown } from "../lib/race-time";
+
+// Week · Series · Track · Details · Next · remove
+const GRID = "64px minmax(0,1.2fr) minmax(0,1fr) 210px 72px 36px";
 import type { SeriesSeason } from "../types/iracing";
 import { getCurrentRaceWeek } from "../lib/season-week";
 import { useTheme } from "../lib/theme";
@@ -63,9 +70,11 @@ export default function ScheduleView({
   onSeriesClick,
 }: Props) {
   const { theme } = useTheme();
-  const { t } = useT();
+  const { t, lang } = useT();
   const isDark = theme === "dark";
   const [exported, setExported] = useState(false);
+  const [showPast, setShowPast] = useState(false);
+  const isMobile = useIsMobile();
 
   const T = {
     border: isDark ? "#1A1A26" : "#E0E0E8",
@@ -170,9 +179,16 @@ export default function ScheduleView({
         return {
           series: s,
           track: week?.track ?? null,
+          startDate: (week?.start_date as string | undefined) || null,
         };
       }),
   })).filter((w) => w.entries.length > 0); // only show weeks with something scheduled
+
+  const upcomingWeeks = weeks.filter((w) => !w.isPast);
+  // Nothing left this season → show the past weeks instead of an empty table.
+  const onlyPast = upcomingWeeks.length === 0;
+  const pastCount = onlyPast ? 0 : weeks.length - upcomingWeeks.length;
+  const visibleWeeks = showPast || onlyPast ? weeks : upcomingWeeks;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -307,354 +323,283 @@ export default function ScheduleView({
         </div>
       </div>
 
-      {/* Week groups */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {weeks.map((week) => (
-          <div key={week.weekNum}>
-            {/* Week header */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                padding: "8px 14px",
-                borderRadius: 10,
-                background: week.isActive
-                  ? "rgba(34,197,94,0.08)"
-                  : T.weekHdrBg,
-                border: `1px solid ${week.isActive ? "rgba(34,197,94,0.3)" : T.weekHdrBorder}`,
-                marginBottom: 6,
-              }}
-            >
-              {week.isActive && (
+      {/* Past weeks toggle — the list opens on the current week */}
+      {pastCount > 0 && (
+        <button
+          onClick={() => setShowPast((v) => !v)}
+          style={{
+            alignSelf: "flex-start",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            padding: "8px 14px",
+            minHeight: 36,
+            borderRadius: 10,
+            border: `1px solid ${T.cardBorder}`,
+            background: T.cardBg,
+            color: T.textMuted,
+            fontFamily: "var(--font-body)",
+            fontWeight: 600,
+            fontSize: 13,
+            cursor: "pointer",
+          }}
+        >
+          {showPast ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          {showPast ? t.hidePastWeeks : t.showPastWeeks(pastCount)}
+        </button>
+      )}
+
+      {/* Compact table: one row per (week, series) */}
+      <div
+        role="table"
+        aria-label={t.mySchedule}
+        style={{
+          border: `1px solid ${T.cardBorder}`,
+          borderRadius: 12,
+          overflow: "hidden",
+          background: T.cardBg,
+        }}
+      >
+        {!isMobile && (
+          <div
+            role="row"
+            style={{
+              display: "grid",
+              gridTemplateColumns: GRID,
+              alignItems: "center",
+              gap: 12,
+              padding: "10px 14px",
+              borderBottom: `1px solid ${T.cardBorder}`,
+              background: T.weekHdrBg,
+            }}
+          >
+            {[t.calendarWeek, t.colSeries, t.colTrack, t.colDetails, t.next, ""].map(
+              (h, i) => (
+                <span
+                  key={i}
+                  role="columnheader"
+                  style={{
+                    fontFamily: "var(--font-display)",
+                    fontSize: 10,
+                    fontWeight: 700,
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
+                    color: T.textMuted,
+                  }}
+                >
+                  {h}
+                </span>
+              ),
+            )}
+          </div>
+        )}
+
+        {visibleWeeks.map((week) =>
+          week.entries.map(({ series: s, track, startDate }, ei) => {
+            const accent = CATEGORY_ACCENT[s.category ?? ""] ?? "#3B9EFF";
+            const lic =
+              LICENSE_CONFIG[s.minLicenseLevel as keyof typeof LICENSE_CONFIG] ??
+              LICENSE_CONFIG[0];
+            const duration = getSessionDuration(s);
+            const next = week.isActive
+              ? getNextRaceCountdown(s)
+              : startDate
+                ? new Date(startDate).toLocaleDateString(lang, {
+                    day: "numeric",
+                    month: "short",
+                  })
+                : null;
+            const firstOfWeek = ei === 0;
+            const lastOfWeek = ei === week.entries.length - 1;
+
+            const weekCell = firstOfWeek ? (
+              <span
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 3,
+                  fontFamily: "var(--font-display)",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: week.isActive ? "#22C55E" : week.isPast ? T.textMuted : T.text,
+                }}
+              >
+                W{week.weekNum + 1}
+                {week.isActive && (
+                  <span style={{ fontSize: 9, letterSpacing: "0.08em" }}>
+                    {t.now}
+                  </span>
+                )}
+              </span>
+            ) : (
+              <span />
+            );
+
+            const seriesCell = (
+              <span style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                <span
+                  aria-hidden
+                  style={{ width: 8, height: 8, borderRadius: "50%", background: accent, flexShrink: 0 }}
+                />
+                <span
+                  title={s.series_name}
+                  style={{
+                    fontFamily: "var(--font-body)",
+                    fontWeight: 700,
+                    fontSize: 14,
+                    color: "var(--text-primary)",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {displaySeriesName(s.series_name)}
+                </span>
+              </span>
+            );
+
+            const trackCell = (
+              <span
+                style={{
+                  fontSize: 13,
+                  fontWeight: week.isActive ? 700 : 500,
+                  color: T.text,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  minWidth: 0,
+                }}
+              >
+                {track?.track_name ?? "—"}
+                {track?.config_name && (
+                  <span style={{ color: T.textMuted, fontSize: 11, marginLeft: 6 }}>
+                    {track.config_name}
+                  </span>
+                )}
+              </span>
+            );
+
+            const detailsCell = (
+              <span style={{ display: "flex", gap: 5, flexWrap: "wrap", alignItems: "center" }}>
                 <span
                   style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: "50%",
-                    background: "#22C55E",
-                    boxShadow: "0 0 6px #22C55E",
-                    flexShrink: 0,
+                    padding: "2px 8px",
+                    borderRadius: 20,
+                    fontSize: 11,
+                    fontWeight: 700,
+                    fontFamily: "var(--font-display)",
+                    background: lic.color + "22",
+                    border: `1px solid ${lic.color}40`,
+                    color: lic.color,
                   }}
-                />
-              )}
+                >
+                  {lic.label}
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, color: T.textMuted }}>
+                  <Wrench size={11} /> {s.fixed_setup ? t.fixed : t.open}
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, color: T.textMuted }}>
+                  <Clock size={11} /> {duration}
+                </span>
+                {s.official && (
+                  <span title={t.official} style={{ display: "inline-flex", color: "#EAB308" }}>
+                    <Trophy size={12} />
+                  </span>
+                )}
+              </span>
+            );
+
+            const nextCell = (
               <span
                 style={{
                   fontFamily: "var(--font-display)",
                   fontSize: 12,
                   fontWeight: 700,
-                  color: week.isActive ? "#22C55E" : T.textMuted,
+                  color: week.isActive && next ? "#3B9EFF" : T.textMuted,
+                  whiteSpace: "nowrap",
                 }}
               >
-                {t.calendarWeek} {week.weekNum + 1}
+                {next ?? "—"}
               </span>
-              {week.isActive && (
-                <span
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: 10,
-                    fontWeight: 700,
-                    color: "#22C55E",
-                    background: "rgba(34,197,94,0.12)",
-                    border: "1px solid rgba(34,197,94,0.3)",
-                    borderRadius: 4,
-                    padding: "1px 6px",
-                  }}
-                >
-                  {t.racingNow}
-                </span>
-              )}
-              {week.isPast && (
-                <span
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: 10,
-                    color: T.textFaint,
-                  }}
-                >
-                  {t.past}
-                </span>
-              )}
-              <span
+            );
+
+            const removeBtn = (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRemove(s.series_id);
+                }}
+                title={t.removeFromSchedule}
+                aria-label={t.removeFromSchedule}
                 style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: 11,
-                  color: T.textFaint,
-                  marginLeft: "auto",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 36,
+                  height: 36,
+                  borderRadius: 8,
+                  background: "transparent",
+                  border: "none",
+                  cursor: "pointer",
+                  color: T.textMuted,
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLElement).style.color = "#EF4444";
+                  (e.currentTarget as HTMLElement).style.background = "rgba(239,68,68,0.1)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.color = T.textMuted;
+                  (e.currentTarget as HTMLElement).style.background = "transparent";
                 }}
               >
-                {week.entries.length} {t.seriesLabel}
-              </span>
-            </div>
+                <X size={14} />
+              </button>
+            );
 
-            {/* Series entries for this week */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))",
-                gap: 8,
-                paddingLeft: 8,
-              }}
-            >
-              {week.entries.map(({ series: s, track }) => {
-                const accent = CATEGORY_ACCENT[s.category ?? ""] ?? "#3B9EFF";
-                const lic =
-                  LICENSE_CONFIG[
-                    s.minLicenseLevel as keyof typeof LICENSE_CONFIG
-                  ] ?? LICENSE_CONFIG[0];
-                const duration = getSessionDuration(s);
-
-                return (
-                  <div
-                    key={s.series_id}
-                    style={{
-                      display: "flex",
-                      alignItems: "stretch",
-                      background: T.cardBg,
-                      border: `1px solid ${week.isActive ? accent + "30" : T.cardBorder}`,
-                      borderRadius: 12,
-                      overflow: "hidden",
-                      cursor: "pointer",
-                      transition: "border-color 0.15s, transform 0.15s",
-                    }}
-                    onClick={() => onSeriesClick(s)}
-                    onMouseEnter={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.borderColor = accent + "55";
-                      el.style.transform = "translateY(-2px)";
-                    }}
-                    onMouseLeave={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.borderColor = week.isActive
-                        ? accent + "30"
-                        : T.cardBorder;
-                      el.style.transform = "translateY(0)";
-                    }}
-                  >
-                    {/* Accent left bar */}
-                    <div
-                      style={{
-                        width: 4,
-                        background: `linear-gradient(180deg, ${accent}, ${accent}55)`,
-                        flexShrink: 0,
-                      }}
-                    />
-
-                    <div style={{ flex: 1, padding: "12px 14px", minWidth: 0 }}>
-                      {/* Category + series name */}
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 6,
-                          marginBottom: 6,
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: 5,
-                            height: 5,
-                            borderRadius: "50%",
-                            background: accent,
-                          }}
-                        />
-                        <span
-                          style={{
-                            fontFamily: "var(--font-display)",
-                            fontSize: 9,
-                            fontWeight: 700,
-                            color: accent,
-                            textTransform: "uppercase",
-                            letterSpacing: "0.1em",
-                          }}
-                        >
-                          {s.category ?? t.catRoad}
-                        </span>
-                      </div>
-                      <p
-                        style={{
-                          fontFamily: "var(--font-body)",
-                          fontWeight: 800,
-                          fontSize: 14,
-                          color: "var(--text-primary)",
-                          margin: "0 0 8px",
-                          lineHeight: 1.2,
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
-                      >
-                        {displaySeriesName(s.series_name)}
-                      </p>
-
-                      {/* Track */}
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 6,
-                          marginBottom: 8,
-                        }}
-                      >
-                        {week.isActive ? (
-                          <span
-                            style={{
-                              width: 8,
-                              height: 8,
-                              borderRadius: "50%",
-                              background: "#22C55E",
-                              flexShrink: 0,
-                              boxShadow: "0 0 5px #22C55E",
-                            }}
-                          />
-                        ) : (
-                          <Flag
-                            size={11}
-                            strokeWidth={1.8}
-                            color={T.flagColor}
-                            style={{ flexShrink: 0 }}
-                          />
-                        )}
-                        <span
-                          style={{
-                            fontSize: 13,
-                            fontWeight: week.isActive ? 700 : 500,
-                            color: T.text,
-                            whiteSpace: "nowrap",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                          }}
-                        >
-                          {track?.track_name ?? "—"}
-                          {track?.config_name && (
-                            <span
-                              style={{
-                                color: T.textMuted,
-                                fontSize: 11,
-                                marginLeft: 6,
-                              }}
-                            >
-                              {track.config_name}
-                            </span>
-                          )}
-                        </span>
-                      </div>
-
-                      {/* Badges */}
-                      <div
-                        style={{ display: "flex", gap: 5, flexWrap: "wrap" }}
-                      >
-                        <span
-                          style={{
-                            padding: "2px 8px",
-                            borderRadius: 20,
-                            fontSize: 11,
-                            fontWeight: 700,
-                            fontFamily: "var(--font-display)",
-                            background: lic.color + "22",
-                            border: `1px solid ${lic.color}40`,
-                            color: lic.color,
-                          }}
-                        >
-                          {lic.label}
-                        </span>
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 4,
-                            padding: "2px 8px",
-                            borderRadius: 20,
-                            fontSize: 11,
-                            fontWeight: 700,
-                            fontFamily: "var(--font-display)",
-                            background: T.rowBg,
-                            border: `1px solid ${T.rowBorder}`,
-                            color: T.textMuted,
-                          }}
-                        >
-                          <Wrench size={9} /> {s.fixed_setup ? t.fixed : t.open}
-                        </span>
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 4,
-                            padding: "2px 8px",
-                            borderRadius: 20,
-                            fontSize: 11,
-                            fontWeight: 700,
-                            fontFamily: "var(--font-display)",
-                            background: T.rowBg,
-                            border: `1px solid ${T.rowBorder}`,
-                            color: T.textMuted,
-                          }}
-                        >
-                          <Clock size={9} /> {duration}
-                        </span>
-                        {s.official && (
-                          <span
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 4,
-                              padding: "2px 8px",
-                              borderRadius: 20,
-                              fontSize: 11,
-                              fontWeight: 700,
-                              fontFamily: "var(--font-display)",
-                              background: "rgba(234,179,8,0.12)",
-                              border: "1px solid rgba(234,179,8,0.3)",
-                              color: "#EAB308",
-                            }}
-                          >
-                            <Trophy size={9} /> {t.official}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Remove button */}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onRemove(s.series_id);
-                      }}
-                      title={t.removeFromSchedule}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: 36,
-                        background: T.removeBtn,
-                        border: "none",
-                        borderLeft: `1px solid ${T.removeBtnBorder}`,
-                        cursor: "pointer",
-                        color: T.textFaint,
-                        flexShrink: 0,
-                        transition: "color 0.15s, background 0.15s",
-                      }}
-                      onMouseEnter={(e) => {
-                        (e.currentTarget as HTMLElement).style.color =
-                          "#EF4444";
-                        (e.currentTarget as HTMLElement).style.background =
-                          "rgba(239,68,68,0.1)";
-                      }}
-                      onMouseLeave={(e) => {
-                        (e.currentTarget as HTMLElement).style.color =
-                          T.textFaint;
-                        (e.currentTarget as HTMLElement).style.background =
-                          T.removeBtn;
-                      }}
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+            return (
+              <div
+                key={`${week.weekNum}-${s.series_id}`}
+                role="row"
+                onClick={() => onSeriesClick(s)}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: isMobile ? "44px minmax(0,1fr) 36px" : GRID,
+                  alignItems: "center",
+                  gap: isMobile ? 10 : 12,
+                  padding: isMobile ? "10px 8px 10px 12px" : "8px 14px",
+                  cursor: "pointer",
+                  background: week.isActive ? "rgba(34,197,94,0.07)" : "transparent",
+                  borderTop:
+                    firstOfWeek && !(week === visibleWeeks[0])
+                      ? `1px solid ${T.cardBorder}`
+                      : "none",
+                  borderBottom: !lastOfWeek ? `1px solid ${T.rowBorder}` : "none",
+                  opacity: week.isPast ? 0.75 : 1,
+                }}
+              >
+                {weekCell}
+                {isMobile ? (
+                  <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+                    {seriesCell}
+                    {trackCell}
+                    <span style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                      {detailsCell}
+                      {next && nextCell}
+                    </span>
+                  </span>
+                ) : (
+                  <>
+                    {seriesCell}
+                    {trackCell}
+                    {detailsCell}
+                    {nextCell}
+                  </>
+                )}
+                {removeBtn}
+              </div>
+            );
+          }),
+        )}
       </div>
     </div>
   );

@@ -49,6 +49,11 @@ export interface Translations {
   activeWeeks: (s: number, w: number) => string;
   racingNow: string;
   past: string;
+  showPastWeeks: (n: number) => string;
+  hidePastWeeks: string;
+  colSeries: string;
+  colTrack: string;
+  colDetails: string;
   noSchedule: string;
   noScheduleHint: string;
   filterAll: (n: number) => string;
@@ -209,6 +214,11 @@ const translations: Record<Lang, Translations> = {
     activeWeeks: (s: number, w: number) => `${s} series · ${w} active weeks`,
     racingNow: "RACING NOW",
     past: "Past",
+    showPastWeeks: (n: number) => `Show ${n} past ${n === 1 ? "week" : "weeks"}`,
+    hidePastWeeks: "Hide past weeks",
+    colSeries: "Series",
+    colTrack: "Track",
+    colDetails: "Details",
     noSchedule: "No series in your schedule",
     noScheduleHint: "Click the clock icon on any series card to add it here.",
     // Compare bar
@@ -441,6 +451,11 @@ const translations: Record<Lang, Translations> = {
     activeWeeks: (s: number, w: number) => `${s} series · ${w} semanas activas`,
     racingNow: "CORRIENDO AHORA",
     past: "Pasada",
+    showPastWeeks: (n: number) => `Mostrar ${n} ${n === 1 ? "semana pasada" : "semanas pasadas"}`,
+    hidePastWeeks: "Ocultar semanas pasadas",
+    colSeries: "Serie",
+    colTrack: "Circuito",
+    colDetails: "Detalles",
     noSchedule: "No hay series en tu horario",
     noScheduleHint:
       "Pulsa el icono del reloj en cualquier tarjeta para añadirla aquí.",

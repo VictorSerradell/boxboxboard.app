@@ -15,6 +15,7 @@ import type {
   CarCategory,
   SessionType,
 } from "../types/iracing";
+import { getCurrentSeasonByRule, rememberSeasonStart } from "./iracing-season";
 
 const API_BASE = "/api/iracing";
 
@@ -48,34 +49,33 @@ async function apiFetch<T>(
 
 // ─── Season list ──────────────────────────────────────────────────────────────
 
-// ─── Season list ──────────────────────────────────────────────────────────────
-
 export async function getSeasonList(): Promise<SeasonInfo[]> {
+  let season: {
+    season_year: number;
+    season_quarter: number;
+    start_date?: string;
+    max_weeks?: number;
+  } = getCurrentSeasonByRule();
   try {
     const res = await fetch("/api/iracing/current-season", {
       credentials: "include",
     });
     if (res.ok) {
       const data = await res.json();
-      return [
-        {
-          season_year: data.season_year,
-          season_quarter: data.season_quarter,
-          label: `Season ${data.season_quarter} ${data.season_year}`,
-          active: true,
-          max_weeks: data.max_weeks ?? 13,
-        },
-      ];
+      if (data?.season_year && data?.season_quarter) season = data;
     }
   } catch {}
 
-  // Hard fallback — S2 2026
+  // Make every getCurrentRaceWeek() call use the real start date.
+  rememberSeasonStart(season.season_year, season.season_quarter, season.start_date);
+
   return [
     {
-      season_year: 2026,
-      season_quarter: 2,
-      label: "Season 2 2026",
+      season_year: season.season_year,
+      season_quarter: season.season_quarter,
+      label: `Season ${season.season_quarter} ${season.season_year}`,
       active: true,
+      max_weeks: season.max_weeks ?? 13,
     },
   ];
 }

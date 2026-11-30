@@ -87,6 +87,137 @@ function shortLicense(name: string) {
   return (name ?? "?").replace("Class ", "").replace("Rookie", "R");
 }
 
+// ── HELMET LIVERIES ──
+// iRacing's API only gives a helmet's three colours and a pattern number, not
+// the painted design. Each pattern number maps to one of these layouts so
+// drivers with different helmets look different, in their real colours.
+// Coordinates are in the helmet SVG's space (dome y 10–124, chin y 213–260).
+const LIVERY_COUNT = 8;
+function liveryStyle(pattern: unknown): number {
+  const n = Math.abs(Math.trunc(Number(pattern)));
+  return Number.isFinite(n) ? n % LIVERY_COUNT : 0;
+}
+
+function HelmetLivery({
+  style,
+  c2,
+  c3,
+}: {
+  style: number;
+  c2: string;
+  c3: string;
+}) {
+  const chin = <rect x="0" y="213" width="240" height="50" fill={c2} />;
+  switch (style) {
+    // Central racing stripe, front to back, with thin edges
+    case 1:
+      return (
+        <g>
+          <rect x="94" y="0" width="52" height="130" fill={c3} />
+          <rect x="102" y="0" width="36" height="130" fill={c2} />
+          <rect x="102" y="213" width="36" height="50" fill={c2} />
+        </g>
+      );
+    // Chevron pointing down to the visor
+    case 2:
+      return (
+        <g>
+          <polygon points="0,22 120,92 240,22 240,48 120,118 0,48" fill={c2} />
+          <polygon points="0,48 120,118 240,48 240,58 120,128 0,58" fill={c3} />
+          {chin}
+        </g>
+      );
+    // Split halves with a divider
+    case 3:
+      return (
+        <g>
+          <rect x="0" y="0" width="120" height="270" fill={c2} />
+          <rect x="115" y="0" width="10" height="270" fill={c3} />
+        </g>
+      );
+    // Diagonal sash across the dome
+    case 4:
+      return (
+        <g>
+          <polygon points="0,40 70,0 112,0 0,96" fill={c3} />
+          <polygon points="0,62 96,0 240,0 240,30 0,124" fill={c2} />
+          <polygon points="240,30 240,48 0,140 0,124" fill={c3} />
+        </g>
+      );
+    // Contrasting crown on top of the dome
+    case 5:
+      return (
+        <g>
+          <path
+            d="M0 0 H240 V80 C190 58 150 50 120 50 C90 50 50 58 0 80 Z"
+            fill={c2}
+          />
+          <path
+            d="M0 80 C50 58 90 50 120 50 C150 50 190 58 240 80 V90 C190 68 150 60 120 60 C90 60 50 68 0 90 Z"
+            fill={c3}
+          />
+          {chin}
+        </g>
+      );
+    // Zigzag lightning band
+    case 6:
+      return (
+        <g>
+          <polygon
+            points="0,70 40,46 80,76 120,46 160,76 200,46 240,70 240,96 200,72 160,102 120,72 80,102 40,72 0,96"
+            fill={c2}
+          />
+          <polygon
+            points="0,96 40,72 80,102 120,72 160,102 200,72 240,96 240,106 200,82 160,112 120,82 80,112 40,82 0,106"
+            fill={c3}
+          />
+        </g>
+      );
+    // Chequered band
+    case 7: {
+      const cells = [];
+      for (let col = 0; col < 12; col++)
+        for (let row = 0; row < 2; row++)
+          cells.push(
+            <rect
+              key={`${col}-${row}`}
+              x={col * 20}
+              y={78 + row * 20}
+              width="20"
+              height="20"
+              fill={(col + row) % 2 ? c3 : c2}
+            />,
+          );
+      return (
+        <g>
+          {cells}
+          {chin}
+        </g>
+      );
+    }
+    // Classic: side panel lines and a band above the visor
+    default:
+      return (
+        <g>
+          <path
+            d="M68 45 C63 68 52 88 54 127"
+            fill="none"
+            stroke={c2}
+            strokeWidth="6"
+          />
+          <path
+            d="M172 45 C177 68 188 88 186 127"
+            fill="none"
+            stroke={c2}
+            strokeWidth="6"
+          />
+          <rect x="0" y="100" width="240" height="8" fill={c3} />
+          <rect x="0" y="108" width="240" height="18" fill={c2} />
+        </g>
+      );
+  }
+}
+
 // ── HELMET SVG (improved version with panel details) ──
 const HelmetBadge = ({
   helmet,
@@ -146,51 +277,13 @@ const HelmetBadge = ({
             d="M120 10 C68 10 26 44 14 90 C6 118 8 150 16 172 C24 200 38 224 58 238 C78 252 98 260 120 260 C142 260 162 252 182 238 C202 224 216 200 224 172 C232 150 234 118 226 90 C214 44 172 10 120 10 Z"
             fill={c1}
           />
-          {/* Stripes */}
-          <rect
-            x="0"
-            y="138"
-            width="240"
-            height="22"
-            fill={c2}
-            stroke="#113344"
-            strokeWidth="3"
-          />
-          <rect
-            x="0"
-            y="160"
-            width="240"
-            height="14"
-            fill={c3}
-            stroke="#113344"
-            strokeWidth="2"
-          />
-          {/* Lower chin */}
-          <rect x="0" y="174" width="240" height="100" fill={c1} />
-          {/* Dome redraw over stripes */}
-          <path
-            d="M120 10 C68 10 26 44 14 90 C8 112 8 134 14 140 L226 140 C232 134 232 112 226 90 C214 44 172 10 120 10 Z"
-            fill={c1}
-            opacity="0.45"
-          />
+          {/* Livery: one of several stripe layouts, chosen by the helmet's
+              iRacing pattern number, painted in the driver's own colours. */}
+          <HelmetLivery style={liveryStyle(helmet?.pattern)} c2={c2} c3={c3} />
+          {/* Shine on the dome */}
           <path
             d="M120 10 C68 10 26 44 14 90 C8 112 8 134 14 140 L226 140 C232 134 232 112 226 90 C214 44 172 10 120 10 Z"
             fill={`url(#sg-${id})`}
-          />
-          {/* Side panel lines */}
-          <path
-            d="M68 45 C63 68 52 88 54 127"
-            fill="none"
-            stroke={c2}
-            strokeWidth="3.5"
-            opacity="0.75"
-          />
-          <path
-            d="M172 45 C177 68 188 88 186 127"
-            fill="none"
-            stroke={c2}
-            strokeWidth="3.5"
-            opacity="0.75"
           />
           {/* Visor */}
           <path
@@ -209,8 +302,6 @@ const HelmetBadge = ({
             strokeWidth="2.5"
             opacity="0.65"
           />
-          {/* Chin below visor */}
-          <rect x="0" y="213" width="240" height="50" fill={c1} />
           {/* Top vents */}
           <rect
             x="96"

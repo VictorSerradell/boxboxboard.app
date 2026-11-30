@@ -528,7 +528,7 @@ export default function DriverProfile({ open, onClose }: Props) {
               border: "1px solid transparent",
               cursor: "pointer",
               color: T.muted,
-              fontFamily: "Rajdhani, sans-serif",
+              fontFamily: "var(--font-body)",
               fontWeight: 600,
               fontSize: 14,
               padding: "8px 14px",
@@ -553,7 +553,7 @@ export default function DriverProfile({ open, onClose }: Props) {
           <span style={{ color: T.faint }}>|</span>
           <span
             style={{
-              fontFamily: "Rajdhani, sans-serif",
+              fontFamily: "var(--font-body)",
               fontWeight: 800,
               fontSize: 17,
               color: T.text,
@@ -802,7 +802,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <h1
                     style={{
-                      fontFamily: "Rajdhani, sans-serif",
+                      fontFamily: "var(--font-body)",
                       fontWeight: 900,
                       fontSize: 40,
                       color: T.text,
@@ -824,7 +824,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                     {profile.club_name && (
                       <span
                         style={{
-                          fontFamily: "Orbitron, monospace",
+                          fontFamily: "var(--font-display)",
                           fontSize: 13,
                           color: T.muted,
                           background: isDark ? "#161620" : "rgba(0,0,0,0.05)",
@@ -839,7 +839,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                     {profile.member_since && (
                       <span
                         style={{
-                          fontFamily: "Orbitron, monospace",
+                          fontFamily: "var(--font-display)",
                           fontSize: 13,
                           color: T.muted,
                         }}
@@ -849,7 +849,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                     )}
                     <span
                       style={{
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         fontSize: 13,
                         color: T.faint,
                       }}
@@ -862,7 +862,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                   <div style={{ textAlign: "right", flexShrink: 0 }}>
                     <div
                       style={{
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         fontWeight: 900,
                         fontSize: 52,
                         lineHeight: 1,
@@ -875,7 +875,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                     </div>
                     <div
                       style={{
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         fontSize: 16,
                         color: primaryColor,
                         fontWeight: 700,
@@ -887,7 +887,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                     </div>
                     <div
                       style={{
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         fontSize: 12,
                         color: T.muted,
                         marginTop: 6,
@@ -965,7 +965,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                     </div>
                     <div
                       style={{
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         fontWeight: 900,
                         fontSize: 26,
                         color: T.text,
@@ -976,7 +976,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                     </div>
                     <div
                       style={{
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         fontSize: 10.5,
                         color: T.muted,
                         textTransform: "uppercase",
@@ -1008,7 +1008,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                     background: "none",
                     border: "none",
                     cursor: "pointer",
-                    fontFamily: "Rajdhani, sans-serif",
+                    fontFamily: "var(--font-body)",
                     fontWeight: 700,
                     fontSize: 15,
                     color: tab === tabId ? "#3B9EFF" : T.muted,
@@ -1038,7 +1038,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                   <p
                     style={{
                       color: T.muted,
-                      fontFamily: "Orbitron, monospace",
+                      fontFamily: "var(--font-display)",
                       fontSize: 13,
                     }}
                   >
@@ -1093,7 +1093,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                       >
                         <span
                           style={{
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             fontSize: 19,
                             fontWeight: 900,
                             color,
@@ -1106,7 +1106,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                       <div style={{ flex: 1 }}>
                         <div
                           style={{
-                            fontFamily: "Rajdhani, sans-serif",
+                            fontFamily: "var(--font-body)",
                             fontWeight: 700,
                             fontSize: 14,
                             color: catColor,
@@ -1121,7 +1121,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                           <div>
                             <div
                               style={{
-                                fontFamily: "Orbitron, monospace",
+                                fontFamily: "var(--font-display)",
                                 fontWeight: 900,
                                 fontSize: 24,
                                 color: "#60A5FA",
@@ -1132,7 +1132,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                             </div>
                             <div
                               style={{
-                                fontFamily: "Orbitron, monospace",
+                                fontFamily: "var(--font-display)",
                                 fontSize: 9.5,
                                 color: T.muted,
                                 textTransform: "uppercase",
@@ -1146,7 +1146,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                           <div>
                             <div
                               style={{
-                                fontFamily: "Orbitron, monospace",
+                                fontFamily: "var(--font-display)",
                                 fontWeight: 900,
                                 fontSize: 24,
                                 color,
@@ -1157,7 +1157,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                             </div>
                             <div
                               style={{
-                                fontFamily: "Orbitron, monospace",
+                                fontFamily: "var(--font-display)",
                                 fontSize: 9.5,
                                 color: T.muted,
                                 textTransform: "uppercase",
@@ -1185,7 +1185,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                   <p
                     style={{
                       color: T.muted,
-                      fontFamily: "Orbitron, monospace",
+                      fontFamily: "var(--font-display)",
                       fontSize: 13,
                       textAlign: "center",
                       padding: "40px 0",
@@ -1252,7 +1252,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                       >
                         <span
                           style={{
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             fontWeight: 900,
                             fontSize: 14,
                             color: isPodium ? "#EAB308" : T.muted,
@@ -1264,7 +1264,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div
                           style={{
-                            fontFamily: "Rajdhani, sans-serif",
+                            fontFamily: "var(--font-body)",
                             fontWeight: 700,
                             fontSize: 14,
                             color: T.text,
@@ -1285,7 +1285,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                         >
                           <span
                             style={{
-                              fontFamily: "Orbitron, monospace",
+                              fontFamily: "var(--font-display)",
                               fontSize: 11,
                               color: T.muted,
                             }}
@@ -1298,7 +1298,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                                 display: "inline-flex",
                                 alignItems: "center",
                                 gap: 4,
-                                fontFamily: "Orbitron, monospace",
+                                fontFamily: "var(--font-display)",
                                 fontSize: 11,
                                 color: T.muted,
                               }}
@@ -1335,7 +1335,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                             )}
                             <span
                               style={{
-                                fontFamily: "Orbitron, monospace",
+                                fontFamily: "var(--font-display)",
                                 fontWeight: 800,
                                 fontSize: 16,
                                 color: iRatingColor,
@@ -1351,7 +1351,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                           </div>
                           <div
                             style={{
-                              fontFamily: "Orbitron, monospace",
+                              fontFamily: "var(--font-display)",
                               fontSize: 9.5,
                               color: T.muted,
                               textTransform: "uppercase",
@@ -1364,7 +1364,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                         <div style={{ textAlign: "center" }}>
                           <div
                             style={{
-                              fontFamily: "Orbitron, monospace",
+                              fontFamily: "var(--font-display)",
                               fontWeight: 700,
                               fontSize: 16,
                               color: T.text,
@@ -1374,7 +1374,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                           </div>
                           <div
                             style={{
-                              fontFamily: "Orbitron, monospace",
+                              fontFamily: "var(--font-display)",
                               fontSize: 9.5,
                               color: T.muted,
                               textTransform: "uppercase",
@@ -1388,7 +1388,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                           <div style={{ textAlign: "center" }}>
                             <div
                               style={{
-                                fontFamily: "Orbitron, monospace",
+                                fontFamily: "var(--font-display)",
                                 fontWeight: 700,
                                 fontSize: 16,
                                 color: "#F97316",
@@ -1398,7 +1398,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                             </div>
                             <div
                               style={{
-                                fontFamily: "Orbitron, monospace",
+                                fontFamily: "var(--font-display)",
                                 fontSize: 9.5,
                                 color: T.muted,
                                 textTransform: "uppercase",
@@ -1486,7 +1486,7 @@ export default function DriverProfile({ open, onClose }: Props) {
             </div>
             <span
               style={{
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 fontWeight: 800,
                 fontSize: 19,
                 color: isDark ? "#F5F5F7" : "#0F172A",
@@ -1550,7 +1550,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                 background: isDark ? "#141418" : "rgba(0,0,0,0.04)",
                 border: `1.5px solid ${isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)"}`,
                 color: isDark ? "#F5F5F7" : "#0F172A",
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 fontSize: 15,
                 outline: "none",
                 boxSizing: "border-box",
@@ -1623,7 +1623,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div
                     style={{
-                      fontFamily: "Rajdhani, sans-serif",
+                      fontFamily: "var(--font-body)",
                       fontWeight: 700,
                       fontSize: 14,
                       color: isDark ? "#F5F5F7" : "#0F172A",
@@ -1633,7 +1633,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                   </div>
                   <div
                     style={{
-                      fontFamily: "Orbitron, monospace",
+                      fontFamily: "var(--font-display)",
                       fontSize: 11,
                       color: isDark ? "#666677" : "#999AAA",
                       marginTop: 2,
@@ -1644,7 +1644,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                 </div>
                 <span
                   style={{
-                    fontFamily: "Orbitron, monospace",
+                    fontFamily: "var(--font-display)",
                     fontSize: 11,
                     color: isDark ? "#444455" : "#CCCCDD",
                     padding: "3px 8px",
@@ -1681,7 +1681,7 @@ export default function DriverProfile({ open, onClose }: Props) {
             </div>
             <p
               style={{
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 fontWeight: 700,
                 fontSize: 17,
                 color: isDark ? "#E2E8F0" : "#222230",
@@ -1692,7 +1692,7 @@ export default function DriverProfile({ open, onClose }: Props) {
             </p>
             <p
               style={{
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 fontSize: 14,
                 color: isDark ? "#666677" : "#999AAA",
                 margin: 0,
@@ -1709,7 +1709,7 @@ export default function DriverProfile({ open, onClose }: Props) {
               padding: "36px 28px",
               textAlign: "center",
               color: isDark ? "#666677" : "#999AAA",
-              fontFamily: "Orbitron, monospace",
+              fontFamily: "var(--font-display)",
               fontSize: 13,
             }}
           >

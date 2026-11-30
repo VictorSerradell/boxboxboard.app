@@ -1,4 +1,5 @@
 'use client';
+import { displaySeriesName } from "../lib/tokens";
 import { useT } from '../lib/i18n';
 import { useIsMobile } from '../lib/useBreakpoint';
 // /app/components/SeriesDetailPanel.tsx
@@ -235,17 +236,17 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
   }
 
   const SectionTitle = ({ children }: { children: React.ReactNode }) => (
-    <p style={{ fontFamily: 'Orbitron, monospace', fontSize: 10, fontWeight: 600, color: T.labelColor, letterSpacing: '0.14em', textTransform: 'uppercase', margin: '0 0 10px' }}>
+    <p style={{ fontFamily: 'var(--font-display)', fontSize: 10, fontWeight: 600, color: T.labelColor, letterSpacing: '0.14em', textTransform: 'uppercase', margin: '0 0 10px' }}>
       {children}
     </p>
   );
 
   const StatBox = ({ icon, label, value, accent: a }: { icon: React.ReactNode; label: string; value: string; accent?: string }) => (
     <div style={{ flex: 1, padding: '12px 14px', borderRadius: 10, background: T.rowBg, border: `1px solid ${T.sectionBorder}`, display: 'flex', flexDirection: 'column', gap: 5 }}>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: T.labelColor, fontSize: 10, fontFamily: 'Orbitron, monospace', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: T.labelColor, fontSize: 10, fontFamily: 'var(--font-display)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
         {icon} {label}
       </span>
-      <span style={{ fontSize: 18, fontWeight: 800, fontFamily: 'Rajdhani, sans-serif', color: a ?? T.statValue }}>
+      <span style={{ fontSize: 18, fontWeight: 800, fontFamily: 'var(--font-body)', color: a ?? T.statValue }}>
         {value}
       </span>
     </div>
@@ -253,16 +254,18 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
 
   return (
     <>
-      {/* Backdrop — starts below fixed header + filters */}
+      {/* Backdrop — desktop: starts below the app header (64px) and covers
+          the fixed filters bar (zIndex 900); mobile: full screen above the
+          header (zIndex 1000). */}
       <div
         onClick={onClose}
         style={{
           position: "fixed",
-          top: isMobile ? 0 : 108,
+          top: isMobile ? 0 : 64,
           left: 0,
           right: 0,
           bottom: 0,
-          zIndex: 200,
+          zIndex: isMobile ? 1100 : 950,
           background: isDark ? "rgba(0,0,0,0.45)" : "rgba(0,0,0,0.2)",
           backdropFilter: "blur(2px)",
           opacity: visible ? 1 : 0,
@@ -270,17 +273,17 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
         }}
       />
 
-      {/* Panel — slides in from right, below fixed header + filters */}
+      {/* Panel — slides in from right, below the app header, above filters */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label={series?.series_name ?? "Series Details"}
         style={{
           position: "fixed",
-          top: isMobile ? 0 : 108,
+          top: isMobile ? 0 : 64,
           right: 0,
           bottom: 0,
-          zIndex: 201,
+          zIndex: isMobile ? 1101 : 951,
           width: isMobile ? "100vw" : "min(520px, 100vw)",
           background: T.panelBg,
           borderLeft: isMobile ? "none" : `1px solid ${accent}30`,
@@ -377,7 +380,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                   />
                   <span
                     style={{
-                      fontFamily: "Rajdhani, sans-serif",
+                      fontFamily: "var(--font-body)",
                       fontSize: 11,
                       fontWeight: 700,
                       color: accent,
@@ -392,7 +395,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                 {/* Nombre */}
                 <h2
                   style={{
-                    fontFamily: "Rajdhani, sans-serif",
+                    fontFamily: "var(--font-body)",
                     fontSize: 22,
                     fontWeight: 900,
                     color: isDark ? "#FFFFFF" : "#0F172A",
@@ -401,7 +404,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                     lineHeight: 1.2,
                   }}
                 >
-                  {series.series_name ?? series.season_name ?? "—"}
+                  {displaySeriesName(series.series_name ?? series.season_name) || "—"}
                 </h2>
 
                 {/* Badges */}
@@ -412,7 +415,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                       borderRadius: 20,
                       fontSize: 12,
                       fontWeight: 700,
-                      fontFamily: "Orbitron, monospace",
+                      fontFamily: "var(--font-display)",
                       background: licConfig.color + "22",
                       border: `1px solid ${licConfig.color}50`,
                       color: licConfig.color,
@@ -429,7 +432,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                       borderRadius: 20,
                       fontSize: 12,
                       fontWeight: 700,
-                      fontFamily: "Orbitron, monospace",
+                      fontFamily: "var(--font-display)",
                       background: series.fixed_setup
                         ? "rgba(232,0,45,0.10)"
                         : "rgba(34,197,94,0.14)",
@@ -449,7 +452,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                         borderRadius: 20,
                         fontSize: 12,
                         fontWeight: 700,
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         background: "rgba(232,121,249,0.14)",
                         border: "1px solid rgba(232,121,249,0.38)",
                         color: "#E879F9",
@@ -468,7 +471,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                         borderRadius: 20,
                         fontSize: 12,
                         fontWeight: 700,
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         background: "rgba(234,179,8,0.14)",
                         border: "1px solid rgba(234,179,8,0.38)",
                         color: "#EAB308",
@@ -669,7 +672,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                         ? "#F8FAFC"
                         : "#0F172A"
                       : T.textMuted,
-                  fontFamily: "Rajdhani, sans-serif",
+                  fontFamily: "var(--font-body)",
                   fontWeight: 700,
                   fontSize: 14,
                   cursor: "pointer",
@@ -707,7 +710,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                       <span
                         style={{
                           fontSize: 10,
-                          fontFamily: "Orbitron, monospace",
+                          fontFamily: "var(--font-display)",
                           color: "#777777",
                         }}
                       >
@@ -718,7 +721,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                       <span
                         style={{
                           fontSize: 10,
-                          fontFamily: "Orbitron, monospace",
+                          fontFamily: "var(--font-display)",
                           color: "#22C55E",
                           background: "rgba(34,197,94,0.1)",
                           border: "1px solid rgba(34,197,94,0.25)",
@@ -733,7 +736,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                       <span
                         style={{
                           fontSize: 10,
-                          fontFamily: "Orbitron, monospace",
+                          fontFamily: "var(--font-display)",
                           color: "#777777",
                           background: "rgba(100,116,139,0.1)",
                           border: "1px solid rgba(100,116,139,0.2)",
@@ -745,7 +748,13 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                       </span>
                     )}
                   </div>
-                  <div style={{ display: "flex", gap: 8 }}>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, 1fr)",
+                      gap: 8,
+                    }}
+                  >
                     <StatBox
                       icon={<Zap size={11} />}
                       label={t.avgSof}
@@ -843,7 +852,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                             style={{
                               fontSize: 10,
                               fontWeight: 700,
-                              fontFamily: "Orbitron, monospace",
+                              fontFamily: "var(--font-display)",
                               color: "#22C55E",
                               background: "rgba(34,197,94,0.1)",
                               border: "1px solid rgba(34,197,94,0.25)",
@@ -899,7 +908,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                             fontSize: 13,
                             fontWeight: 500,
                             color: T.textMuted,
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                           }}
                         >
                           {t}
@@ -942,7 +951,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                         >
                           <span
                             style={{
-                              fontFamily: "Orbitron, monospace",
+                              fontFamily: "var(--font-display)",
                               fontSize: 11,
                               fontWeight: 700,
                               color: accent,
@@ -1001,7 +1010,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                           {isActive ? (
                             <span
                               style={{
-                                fontFamily: "Orbitron, monospace",
+                                fontFamily: "var(--font-display)",
                                 fontSize: 9,
                                 fontWeight: 700,
                                 color: "#22C55E",
@@ -1018,7 +1027,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                             week.start_date && (
                               <span
                                 style={{
-                                  fontFamily: "Orbitron, monospace",
+                                  fontFamily: "var(--font-display)",
                                   fontSize: 10,
                                   color: T.dateColor,
                                   flexShrink: 0,
@@ -1077,7 +1086,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                         <div
                           style={{
                             fontSize: 10,
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             color: T.labelColor,
                             textTransform: "uppercase",
                             letterSpacing: "0.1em",
@@ -1118,7 +1127,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                       gap: 10,
                       padding: "14px 0",
                       color: "#777777",
-                      fontFamily: "Orbitron, monospace",
+                      fontFamily: "var(--font-display)",
                       fontSize: 12,
                     }}
                   >
@@ -1175,7 +1184,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                             style={{
                               fontSize: 11,
                               color: "#666",
-                              fontFamily: "Rajdhani, sans-serif",
+                              fontFamily: "var(--font-body)",
                               marginBottom: 4,
                             }}
                           >
@@ -1224,7 +1233,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                             style={{
                               fontSize: 10,
                               color: "#555",
-                              fontFamily: "Rajdhani, sans-serif",
+                              fontFamily: "var(--font-body)",
                               marginTop: 4,
                             }}
                           >
@@ -1238,7 +1247,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                             textAlign: "center",
                             padding: "40px 0",
                             color: "#777777",
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             fontSize: 12,
                           }}
                         >
@@ -1275,7 +1284,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                       <span
                         style={{
                           fontSize: 10,
-                          fontFamily: "Rajdhani, sans-serif",
+                          fontFamily: "var(--font-body)",
                           color: "#22C55E",
                           background: "rgba(34,197,94,0.1)",
                           border: "1px solid rgba(34,197,94,0.25)",
@@ -1302,7 +1311,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                         key={h}
                         style={{
                           fontSize: 9,
-                          fontFamily: "Orbitron, monospace",
+                          fontFamily: "var(--font-display)",
                           color: "#555",
                           letterSpacing: "0.1em",
                         }}
@@ -1342,7 +1351,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                         >
                           <span
                             style={{
-                              fontFamily: "Orbitron, monospace",
+                              fontFamily: "var(--font-display)",
                               fontSize: 10,
                               fontWeight: 700,
                               color: isFirst ? "#fff" : "#777",
@@ -1379,7 +1388,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                                 whiteSpace: "nowrap",
                                 overflow: "hidden",
                                 textOverflow: "ellipsis",
-                                fontFamily: "Rajdhani, sans-serif",
+                                fontFamily: "var(--font-body)",
                                 fontWeight: isFastest ? 700 : 400,
                               }}
                             >
@@ -1393,7 +1402,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                         {/* Best lap */}
                         <div
                           style={{
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             fontSize: 11,
                             fontWeight: 700,
                             color: isFirst ? accent : T.textMuted,
@@ -1404,7 +1413,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                         {/* Delta */}
                         <div
                           style={{
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             fontSize: 10,
                             color: isFirst ? "#22C55E" : "#888",
                           }}
@@ -1418,7 +1427,7 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                     style={{
                       fontSize: 10,
                       color: "#555",
-                      fontFamily: "Rajdhani, sans-serif",
+                      fontFamily: "var(--font-body)",
                       marginTop: 2,
                       paddingLeft: 2,
                     }}

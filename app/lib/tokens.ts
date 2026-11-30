@@ -65,3 +65,23 @@ export const CATEGORY_ORDER = [
   "Dirt Road",
   "Endurance",
 ];
+
+/**
+ * Category accents are tuned for the dark theme. Used as small text on a
+ * light background they fall to 2–4:1 contrast (yellow ≈ 1.9:1), so in light
+ * mode darken them for text use. Backgrounds and borders keep the raw accent.
+ */
+export function accentText(accent: string, isDark: boolean): string {
+  return isDark ? accent : `color-mix(in srgb, ${accent} 55%, #000)`;
+}
+
+/**
+ * iRacing appends the season to most series names ("… - 2026 Season 4",
+ * "… - 2026 Season"). The season is already shown in the page header, and the
+ * suffix pushes the useful part of the name out of cards and table cells.
+ * Display-only: never use the result as an id or for matching.
+ */
+export function displaySeriesName(name: string | null | undefined): string {
+  if (!name) return "";
+  return name.replace(/\s*[-–—]\s*\d{4}\s+Season(\s+\d+)?\s*$/i, "").trim() || name;
+}

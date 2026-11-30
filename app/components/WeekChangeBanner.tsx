@@ -156,7 +156,7 @@ export default function WeekChangeBanner({
             <div>
               <p
                 style={{
-                  fontFamily: "Rajdhani, sans-serif",
+                  fontFamily: "var(--font-body)",
                   fontWeight: 800,
                   fontSize: 14,
                   color: "#E8002D",
@@ -167,7 +167,7 @@ export default function WeekChangeBanner({
               </p>
               <p
                 style={{
-                  fontFamily: "Orbitron, monospace",
+                  fontFamily: "var(--font-display)",
                   fontSize: 11,
                   color: T.textMuted,
                   margin: "2px 0 0",
@@ -205,7 +205,7 @@ export default function WeekChangeBanner({
           <div style={{ marginBottom: otherThisWeek.length > 0 ? 10 : 0 }}>
             <p
               style={{
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
                 fontSize: 10,
                 color: T.textMuted,
                 textTransform: "uppercase",
@@ -244,7 +244,7 @@ export default function WeekChangeBanner({
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p
                         style={{
-                          fontFamily: "Rajdhani, sans-serif",
+                          fontFamily: "var(--font-body)",
                           fontWeight: 700,
                           fontSize: 12,
                           color: "var(--text-primary)",
@@ -258,7 +258,7 @@ export default function WeekChangeBanner({
                       </p>
                       <p
                         style={{
-                          fontFamily: "Orbitron, monospace",
+                          fontFamily: "var(--font-display)",
                           fontSize: 10,
                           color: T.textMuted,
                           margin: "1px 0 0",
@@ -291,7 +291,7 @@ export default function WeekChangeBanner({
           <div>
             <p
               style={{
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
                 fontSize: 10,
                 color: T.textMuted,
                 textTransform: "uppercase",
@@ -330,7 +330,7 @@ export default function WeekChangeBanner({
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p
                         style={{
-                          fontFamily: "Rajdhani, sans-serif",
+                          fontFamily: "var(--font-body)",
                           fontWeight: 600,
                           fontSize: 12,
                           color: T.text,
@@ -344,7 +344,7 @@ export default function WeekChangeBanner({
                       </p>
                       <p
                         style={{
-                          fontFamily: "Orbitron, monospace",
+                          fontFamily: "var(--font-display)",
                           fontSize: 10,
                           color: T.textMuted,
                           margin: "1px 0 0",

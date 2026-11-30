@@ -100,15 +100,15 @@ function MiniCard({ name, cat, lic, weeks, duration, delay, isDark }: typeof DEM
       <div style={{ background: `linear-gradient(135deg, ${accent}15 0%, transparent 100%)`, borderBottom: `1px solid ${accent}20`, padding: '12px 14px 10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 7 }}>
           <div style={{ width: 6, height: 6, borderRadius: '50%', background: accent }} />
-          <span style={{ fontFamily: 'Orbitron, monospace', fontSize: 10, fontWeight: 700, color: accent, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{cat}</span>
+          <span style={{ fontFamily: 'var(--font-display)', fontSize: 10, fontWeight: 700, color: accent, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{cat}</span>
         </div>
-        <p style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 800, fontSize: 13, color: isDark ? 'white' : '#0F172A', margin: 0, lineHeight: 1.3 }}>{name}</p>
+        <p style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 13, color: isDark ? 'white' : '#0F172A', margin: 0, lineHeight: 1.3 }}>{name}</p>
       </div>
       <div style={{ padding: '8px 14px', display: 'flex', gap: 14 }}>
         {[{ label: 'Lic', value: lic }, { label: 'Weeks', value: String(weeks) }, { label: 'Time', value: duration }].map(s => (
           <div key={s.label}>
-            <div style={{ fontFamily: 'Orbitron, monospace', fontSize: 9, color: isDark ? '#CBD5E1' : '#334155', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{s.label}</div>
-            <div style={{ fontFamily: 'Orbitron, monospace', fontSize: 12, fontWeight: 700, color: isDark ? '#F8FAFC' : '#0F172A', marginTop: 2 }}>{s.value}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 9, color: isDark ? '#CBD5E1' : '#334155', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{s.label}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 12, fontWeight: 700, color: isDark ? '#F8FAFC' : '#0F172A', marginTop: 2 }}>{s.value}</div>
           </div>
         ))}
       </div>
@@ -136,7 +136,7 @@ function FaqItem({ q, a, isDark }: { q: string; a: string; isDark: boolean }) {
           gap: 16, textAlign: 'left',
         }}
       >
-        <span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 700, fontSize: 16, color: isDark ? '#F8FAFC' : '#0F172A' }}>
+        <span style={{ fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 16, color: isDark ? '#F8FAFC' : '#0F172A' }}>
           {q}
         </span>
         <span style={{ color: open ? ACCENT : isDark ? '#CBD5E1' : '#334155', flexShrink: 0, transition: 'color 0.2s' }}>
@@ -194,13 +194,13 @@ export default function LandingPage() {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <img src="/icon.png" alt="BoxBoxBoard" style={{ width: 28, height: 28, borderRadius: 4 }} />
-          <span style={{ fontFamily: 'Orbitron, monospace', fontWeight: 900, fontSize: 14, color: 'var(--text-primary)', letterSpacing: '0.04em' }}>BoxBoxBoard</span>
+          <span style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 14, color: 'var(--text-primary)', letterSpacing: '0.04em' }}>BoxBoxBoard</span>
         </div>
         <div style={{ flex: 1 }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <LangToggle />
           <ThemeToggle />
-          <a href="/app" style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '8px 18px', borderRadius: 4, background: '#E8002D', color: 'white', textDecoration: 'none', fontFamily: 'Rajdhani, sans-serif', fontWeight: 700, fontSize: 13, letterSpacing: '0.05em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+          <a href="/app" style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '8px 18px', borderRadius: 4, background: '#E8002D', color: 'white', textDecoration: 'none', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 13, letterSpacing: '0.05em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
             {t.openApp} <ArrowRight size={14} />
           </a>
         </div>
@@ -218,18 +218,18 @@ export default function LandingPage() {
         <div style={{ position: 'absolute', top: '25%', left: '50%', transform: 'translateX(-50%)', width: 600, height: 400, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(232,0,45,0.06) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
         {/* Headline */}
-        <h1 style={{ fontFamily: 'Orbitron, monospace', fontWeight: 900, fontSize: 'clamp(28px, 5vw, 56px)', lineHeight: 1.1, letterSpacing: '0.02em', textTransform: 'uppercase', color: 'var(--text-primary)', margin: '0 0 16px', maxWidth: 820, opacity: heroVisible ? 1 : 0, transform: heroVisible ? 'translateY(0)' : 'translateY(12px)', transition: 'opacity 0.6s ease 0.1s, transform 0.6s ease 0.1s' }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 'clamp(28px, 5vw, 56px)', lineHeight: 1.1, letterSpacing: '0.02em', textTransform: 'uppercase', color: 'var(--text-primary)', margin: '0 0 16px', maxWidth: 820, opacity: heroVisible ? 1 : 0, transform: heroVisible ? 'translateY(0)' : 'translateY(12px)', transition: 'opacity 0.6s ease 0.1s, transform 0.6s ease 0.1s' }}>
           {t.heroTitle1}<br />
           <span style={{ color: '#E8002D' }}>{t.heroTitle2}</span>
         </h1>
 
-        <p style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: 18, fontWeight: 500, color: T.textSub, lineHeight: 1.7, maxWidth: 500, margin: '0 0 44px', opacity: heroVisible ? 1 : 0, transform: heroVisible ? 'translateY(0)' : 'translateY(12px)', transition: 'opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s' }}>
+        <p style={{ fontFamily: 'var(--font-body)', fontSize: 18, fontWeight: 500, color: T.textSub, lineHeight: 1.7, maxWidth: 500, margin: '0 0 44px', opacity: heroVisible ? 1 : 0, transform: heroVisible ? 'translateY(0)' : 'translateY(12px)', transition: 'opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s' }}>
           {t.heroSubtitle}
         </p>
 
         {/* CTAs */}
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', opacity: heroVisible ? 1 : 0, transform: heroVisible ? 'translateY(0)' : 'translateY(12px)', transition: 'opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s' }}>
-          <a href="/app" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '14px 32px', borderRadius: 4, background: '#E8002D', color: 'white', textDecoration: 'none', fontFamily: 'Rajdhani, sans-serif', fontWeight: 700, fontSize: 16, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+          <a href="/app" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '14px 32px', borderRadius: 4, background: '#E8002D', color: 'white', textDecoration: 'none', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 16, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
             {t.openApp} <ArrowRight size={16} />
           </a>
         </div>
@@ -249,10 +249,10 @@ export default function LandingPage() {
           { label: t.seasonsTracked,  value: 4,     suffix: ''  },
         ].map((stat, i) => (
           <div key={i} style={{ flex: '1 1 180px', textAlign: 'center', padding: '12px 24px', borderRight: i < 3 ? `1px solid ${T.border}` : 'none' }}>
-            <div style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: 36, color: ACCENT, letterSpacing: '-1px', opacity: statsAnim.inView ? 1 : 0, transition: `opacity 0.5s ease ${i * 0.1}s` }}>
+            <div style={{ fontFamily: 'var(--font-body)', fontWeight: 900, fontSize: 36, color: ACCENT, letterSpacing: '-1px', opacity: statsAnim.inView ? 1 : 0, transition: `opacity 0.5s ease ${i * 0.1}s` }}>
               {statsAnim.inView ? <Counter to={stat.value} suffix={stat.suffix} /> : '0'}
             </div>
-            <div style={{ fontFamily: 'Orbitron, monospace', fontSize: 11, color: T.textMuted, textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 4 }}>{stat.label}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 11, color: T.textMuted, textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 4 }}>{stat.label}</div>
           </div>
         ))}
       </div>
@@ -260,7 +260,7 @@ export default function LandingPage() {
       {/* ── HOW IT WORKS ────────────────────────────────────── */}
       <section ref={howAnim.ref} style={{ padding: '88px 32px', maxWidth: 1000, margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: 56 }}>
-          <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: 'clamp(26px, 4vw, 40px)', letterSpacing: '-1px', color: 'var(--text-primary)', margin: '0 0 14px', opacity: howAnim.inView ? 1 : 0, transform: howAnim.inView ? 'translateY(0)' : 'translateY(20px)', transition: 'opacity 0.6s ease, transform 0.6s ease' }}>
+          <h2 style={{ fontFamily: 'var(--font-body)', fontWeight: 900, fontSize: 'clamp(26px, 4vw, 40px)', letterSpacing: '-1px', color: 'var(--text-primary)', margin: '0 0 14px', opacity: howAnim.inView ? 1 : 0, transform: howAnim.inView ? 'translateY(0)' : 'translateY(20px)', transition: 'opacity 0.6s ease, transform 0.6s ease' }}>
             {t.howItWorksTitle}
           </h2>
           <p style={{ fontSize: 16, color: T.textSub, maxWidth: 420, margin: '0 auto', opacity: howAnim.inView ? 1 : 0, transition: 'opacity 0.6s ease 0.1s' }}>
@@ -275,9 +275,9 @@ export default function LandingPage() {
                 <div style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(59,158,255,0.1)', border: '1px solid rgba(59,158,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: ACCENT, flexShrink: 0 }}>
                   {step.icon}
                 </div>
-                <span style={{ fontFamily: 'Orbitron, monospace', fontSize: 13, fontWeight: 700, color: ACCENT, letterSpacing: '0.06em' }}>{step.step}</span>
+                <span style={{ fontFamily: 'var(--font-display)', fontSize: 13, fontWeight: 700, color: ACCENT, letterSpacing: '0.06em' }}>{step.step}</span>
               </div>
-              <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 800, fontSize: 17, color: 'var(--text-primary)', margin: 0 }}>{step.title}</h3>
+              <h3 style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 17, color: 'var(--text-primary)', margin: 0 }}>{step.title}</h3>
               <p style={{ fontSize: 14, color: T.textSub, lineHeight: 1.65, margin: 0 }}>{step.desc}</p>
             </div>
           ))}
@@ -287,7 +287,7 @@ export default function LandingPage() {
       {/* ── FEATURES ────────────────────────────────────────── */}
       <section ref={featuresAnim.ref} style={{ padding: '72px 32px 88px', maxWidth: 1100, margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: 52 }}>
-          <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: 'clamp(26px, 4vw, 40px)', letterSpacing: '-1px', color: 'var(--text-primary)', margin: '0 0 14px', opacity: featuresAnim.inView ? 1 : 0, transform: featuresAnim.inView ? 'translateY(0)' : 'translateY(20px)', transition: 'opacity 0.6s ease, transform 0.6s ease' }}>
+          <h2 style={{ fontFamily: 'var(--font-body)', fontWeight: 900, fontSize: 'clamp(26px, 4vw, 40px)', letterSpacing: '-1px', color: 'var(--text-primary)', margin: '0 0 14px', opacity: featuresAnim.inView ? 1 : 0, transform: featuresAnim.inView ? 'translateY(0)' : 'translateY(20px)', transition: 'opacity 0.6s ease, transform 0.6s ease' }}>
             {t.everythingTitle}
           </h2>
           <p style={{ fontSize: 16, color: T.textSub, maxWidth: 460, margin: '0 auto', opacity: featuresAnim.inView ? 1 : 0, transition: 'opacity 0.6s ease 0.1s' }}>
@@ -304,7 +304,7 @@ export default function LandingPage() {
               <div style={{ width: 40, height: 40, borderRadius: 10, marginBottom: 16, background: 'rgba(59,158,255,0.1)', border: '1px solid rgba(59,158,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: ACCENT }}>
                 {FEATURE_ICONS[i]}
               </div>
-              <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 800, fontSize: 16, color: 'var(--text-primary)', margin: '0 0 8px' }}>{f.title}</h3>
+              <h3 style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 16, color: 'var(--text-primary)', margin: '0 0 8px' }}>{f.title}</h3>
               <p style={{ fontSize: 14, color: T.textSub, lineHeight: 1.65, margin: 0 }}>{f.desc}</p>
             </div>
           ))}
@@ -314,7 +314,7 @@ export default function LandingPage() {
       {/* ── FAQ ─────────────────────────────────────────────── */}
       <section ref={faqAnim.ref} style={{ padding: '72px 32px 88px', maxWidth: 740, margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: 48 }}>
-          <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: 'clamp(26px, 4vw, 40px)', letterSpacing: '-1px', color: 'var(--text-primary)', margin: '0 0 14px', opacity: faqAnim.inView ? 1 : 0, transform: faqAnim.inView ? 'translateY(0)' : 'translateY(20px)', transition: 'opacity 0.6s ease, transform 0.6s ease' }}>
+          <h2 style={{ fontFamily: 'var(--font-body)', fontWeight: 900, fontSize: 'clamp(26px, 4vw, 40px)', letterSpacing: '-1px', color: 'var(--text-primary)', margin: '0 0 14px', opacity: faqAnim.inView ? 1 : 0, transform: faqAnim.inView ? 'translateY(0)' : 'translateY(20px)', transition: 'opacity 0.6s ease, transform 0.6s ease' }}>
             {t.faqTitle}
           </h2>
         </div>
@@ -329,13 +329,13 @@ export default function LandingPage() {
 
       {/* ── CTA FINAL ───────────────────────────────────────── */}
       <section ref={ctaAnim.ref} style={{ padding: '56px 32px 88px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 20, borderTop: `1px solid ${T.border}` }}>
-        <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: 'clamp(22px, 3.5vw, 36px)', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.8px', opacity: ctaAnim.inView ? 1 : 0, transform: ctaAnim.inView ? 'translateY(0)' : 'translateY(16px)', transition: 'opacity 0.6s ease, transform 0.6s ease' }}>
+        <h2 style={{ fontFamily: 'var(--font-body)', fontWeight: 900, fontSize: 'clamp(22px, 3.5vw, 36px)', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.8px', opacity: ctaAnim.inView ? 1 : 0, transform: ctaAnim.inView ? 'translateY(0)' : 'translateY(16px)', transition: 'opacity 0.6s ease, transform 0.6s ease' }}>
           {t.readyTitle}
         </h2>
         <p style={{ fontSize: 16, color: T.textSub, margin: 0, maxWidth: 380, opacity: ctaAnim.inView ? 1 : 0, transition: 'opacity 0.6s ease 0.1s' }}>
           {t.readyCta}
         </p>
-        <a href="/app" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '14px 32px', borderRadius: 12, background: 'linear-gradient(135deg, #3B9EFF, #2563EB)', color: 'white', textDecoration: 'none', fontFamily: 'Rajdhani, sans-serif', fontWeight: 800, fontSize: 16, boxShadow: '0 0 40px rgba(59,158,255,0.22)', opacity: ctaAnim.inView ? 1 : 0, transform: ctaAnim.inView ? 'translateY(0)' : 'translateY(16px)', transition: 'opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s' }}>
+        <a href="/app" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '14px 32px', borderRadius: 12, background: 'linear-gradient(135deg, #3B9EFF, #2563EB)', color: 'white', textDecoration: 'none', fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 16, boxShadow: '0 0 40px rgba(59,158,255,0.22)', opacity: ctaAnim.inView ? 1 : 0, transform: ctaAnim.inView ? 'translateY(0)' : 'translateY(16px)', transition: 'opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s' }}>
           {t.openApp} <ArrowRight size={16} />
         </a>
       </section>

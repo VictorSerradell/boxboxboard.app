@@ -222,7 +222,7 @@ export default function TrackMap({
         // Tooltip on hover
         marker.bindTooltip(
           `
-          <div style="font-family: Syne, sans-serif; font-weight: 700; font-size: 12px; white-space: nowrap;">
+          <div style="font-family: var(--font-display); font-weight: 700; font-size: 12px; white-space: nowrap;">
             ${pin.trackName}${pin.configName ? ` · ${pin.configName}` : ""}
             ${pin.isActiveThisWeek ? " 🟢" : ""}
           </div>
@@ -327,11 +327,11 @@ export default function TrackMap({
             color: !categoryFilter ? "#E8002D" : "#666677",
             fontSize: 12,
             fontWeight: 600,
-            fontFamily: "Rajdhani, sans-serif",
+            fontFamily: "var(--font-body)",
             cursor: "pointer",
           }}
         >
-          All ({pins.length})
+          {t.filterAll(pins.length)}
         </button>
         {categories.map((cat) => {
           const color = CATEGORY_COLORS[cat] ?? "#3B9EFF";
@@ -352,7 +352,7 @@ export default function TrackMap({
                 color: active ? color : "#666677",
                 fontSize: 12,
                 fontWeight: 600,
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 cursor: "pointer",
               }}
             >
@@ -385,7 +385,7 @@ export default function TrackMap({
               gap: 5,
               fontSize: 11,
               color: "#666677",
-              fontFamily: "Orbitron, monospace",
+              fontFamily: "var(--font-display)",
             }}
           >
             <span
@@ -398,7 +398,7 @@ export default function TrackMap({
                 boxShadow: "0 0 6px #22C55E",
               }}
             />
-            Active this week
+            {t.activeThisWeek}
           </span>
           {ownedTrackIds.length > 0 && (
             <span
@@ -408,7 +408,7 @@ export default function TrackMap({
                 gap: 5,
                 fontSize: 11,
                 color: "#666677",
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
               }}
             >
               <span
@@ -476,7 +476,7 @@ export default function TrackMap({
                 <div>
                   <p
                     style={{
-                      fontFamily: "Rajdhani, sans-serif",
+                      fontFamily: "var(--font-body)",
                       fontWeight: 800,
                       fontSize: 14,
                       color: isDark ? "white" : "#0F172A",
@@ -499,7 +499,7 @@ export default function TrackMap({
                   </p>
                   <p
                     style={{
-                      fontFamily: "Orbitron, monospace",
+                      fontFamily: "var(--font-display)",
                       fontSize: 10,
                       color: "#666677",
                       margin: 0,
@@ -541,7 +541,7 @@ export default function TrackMap({
                       borderRadius: 20,
                       fontSize: 10,
                       fontWeight: 700,
-                      fontFamily: "Orbitron, monospace",
+                      fontFamily: "var(--font-display)",
                       background: (CATEGORY_COLORS[cat] ?? "#3B9EFF") + "18",
                       color: CATEGORY_COLORS[cat] ?? "#3B9EFF",
                     }}
@@ -600,7 +600,7 @@ export default function TrackMap({
                     />
                     <span
                       style={{
-                        fontFamily: "DM Sans, sans-serif",
+                        fontFamily: "var(--font-body)",
                         fontSize: 12,
                         fontWeight: 500,
                         color: isDark ? "rgba(255,255,255,0.8)" : "#222230",
@@ -623,7 +623,7 @@ export default function TrackMap({
                           borderRadius: 4,
                           padding: "1px 5px",
                           flexShrink: 0,
-                          fontFamily: "Orbitron, monospace",
+                          fontFamily: "var(--font-display)",
                         }}
                       >
                         NOW
@@ -634,7 +634,7 @@ export default function TrackMap({
                         style={{
                           fontSize: 9,
                           color: "#666677",
-                          fontFamily: "Orbitron, monospace",
+                          fontFamily: "var(--font-display)",
                           flexShrink: 0,
                         }}
                       >

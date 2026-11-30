@@ -1,4 +1,5 @@
 "use client";
+import { displaySeriesName } from "../lib/tokens";
 import { useT } from "../lib/i18n";
 import { useIsMobile } from "../lib/useBreakpoint";
 // /app/components/CalendarView.tsx
@@ -106,7 +107,7 @@ export default function CalendarView({ series, onSeriesClick }: Props) {
       >
         <span
           style={{
-            fontFamily: "Orbitron, monospace",
+            fontFamily: "var(--font-display)",
             fontSize: 10,
             color: T.textMuted,
             textTransform: "uppercase",
@@ -125,7 +126,7 @@ export default function CalendarView({ series, onSeriesClick }: Props) {
             color: !activeCategory ? "#E8002D" : T.chipColor,
             fontSize: 12,
             fontWeight: 600,
-            fontFamily: "Rajdhani, sans-serif",
+            fontFamily: "var(--font-body)",
             cursor: "pointer",
           }}
         >
@@ -150,7 +151,7 @@ export default function CalendarView({ series, onSeriesClick }: Props) {
                 color: active ? accent : T.chipColor,
                 fontSize: 12,
                 fontWeight: 600,
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 cursor: "pointer",
               }}
             >
@@ -169,7 +170,7 @@ export default function CalendarView({ series, onSeriesClick }: Props) {
         })}
         <span
           style={{
-            fontFamily: "Orbitron, monospace",
+            fontFamily: "var(--font-display)",
             fontSize: 11,
             color: T.textFaint,
             marginLeft: "auto",
@@ -225,7 +226,7 @@ export default function CalendarView({ series, onSeriesClick }: Props) {
               >
                 <span
                   style={{
-                    fontFamily: "Orbitron, monospace",
+                    fontFamily: "var(--font-display)",
                     fontSize: 9,
                     color: T.weekLabel,
                     textTransform: "uppercase",
@@ -298,7 +299,7 @@ export default function CalendarView({ series, onSeriesClick }: Props) {
                       />
                       <span
                         style={{
-                          fontFamily: "Orbitron, monospace",
+                          fontFamily: "var(--font-display)",
                           fontSize: 9,
                           color: accent,
                           textTransform: "uppercase",
@@ -313,7 +314,7 @@ export default function CalendarView({ series, onSeriesClick }: Props) {
                     </div>
                     <p
                       style={{
-                        fontFamily: "Rajdhani, sans-serif",
+                        fontFamily: "var(--font-body)",
                         fontWeight: 800,
                         fontSize: 11,
                         color: T.text,
@@ -325,7 +326,7 @@ export default function CalendarView({ series, onSeriesClick }: Props) {
                         overflow: "hidden",
                       }}
                     >
-                      {s.series_name}
+                      {displaySeriesName(s.series_name)}
                     </p>
                   </th>
                 );
@@ -388,7 +389,7 @@ export default function CalendarView({ series, onSeriesClick }: Props) {
                       )}
                       <span
                         style={{
-                          fontFamily: "Orbitron, monospace",
+                          fontFamily: "var(--font-display)",
                           fontSize: 11,
                           fontWeight: 700,
                           color: isActiveWeek ? "#22C55E" : T.weekLabel,

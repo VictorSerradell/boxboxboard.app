@@ -26,9 +26,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['DM Sans', 'system-ui', 'sans-serif'],
-        mono: ['DM Mono', 'Fira Code', 'monospace'],
-        display: ['Syne', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-body)'],
+        mono: ['var(--font-display)'],
+        display: ['var(--font-display)'],
       },
       animation: {
         'card-in': 'cardIn 0.4s ease backwards',

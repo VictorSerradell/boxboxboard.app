@@ -1,6 +1,7 @@
 "use client";
 // /app/components/ScheduleView.tsx
 
+import { displaySeriesName } from "../lib/tokens";
 import { useState } from "react";
 import {
   CalendarClock,
@@ -73,7 +74,7 @@ export default function ScheduleView({
     rowBg: isDark ? "#0F0F14" : "rgba(0,0,0,0.02)",
     rowBorder: isDark ? "#141418" : "rgba(0,0,0,0.06)",
     text: isDark ? "rgba(255,255,255,0.88)" : "#222230",
-    textMuted: isDark ? "#666677" : "#999AAA",
+    textMuted: isDark ? "#9A9AAA" : "#6B6B7B",
     textFaint: isDark ? "#444455" : "#CCCCDD",
     weekHdrBg: isDark ? "#111118" : "rgba(0,0,0,0.04)",
     weekHdrBorder: isDark ? "#1A1A26" : "#E0E0E8",
@@ -117,17 +118,17 @@ export default function ScheduleView({
         </div>
         <p
           style={{
-            fontFamily: "Rajdhani, sans-serif",
+            fontFamily: "var(--font-body)",
             fontSize: 20,
             fontWeight: 800,
-            color: T.textMuted,
+            color: T.text,
             margin: 0,
           }}
         >
           {t.noSchedule}
         </p>
         <p
-          style={{ fontSize: 14, color: T.textFaint, margin: 0, maxWidth: 320 }}
+          style={{ fontSize: 14, color: T.textMuted, margin: 0, maxWidth: 320 }}
         >
           {t.noScheduleHint}
         </p>
@@ -188,7 +189,7 @@ export default function ScheduleView({
           <CalendarClock size={18} color="#E8002D" />
           <span
             style={{
-              fontFamily: "Rajdhani, sans-serif",
+              fontFamily: "var(--font-body)",
               fontWeight: 800,
               fontSize: 18,
               color: "var(--text-primary)",
@@ -199,7 +200,7 @@ export default function ScheduleView({
         </div>
         <span
           style={{
-            fontFamily: "Orbitron, monospace",
+            fontFamily: "var(--font-display)",
             fontSize: 12,
             color: T.textMuted,
           }}
@@ -224,7 +225,7 @@ export default function ScheduleView({
                   borderRadius: 20,
                   background: accent + "15",
                   border: `1px solid ${accent}35`,
-                  fontFamily: "Orbitron, monospace",
+                  fontFamily: "var(--font-display)",
                   fontSize: 10,
                   fontWeight: 700,
                   color: accent,
@@ -271,7 +272,7 @@ export default function ScheduleView({
               border: `1px solid ${exported ? "rgba(34,197,94,0.4)" : T.cardBorder}`,
               background: exported ? "rgba(34,197,94,0.1)" : T.cardBg,
               color: exported ? "#22C55E" : T.textMuted,
-              fontFamily: "Rajdhani, sans-serif",
+              fontFamily: "var(--font-body)",
               fontWeight: 600,
               fontSize: 13,
               transition: "all 0.2s",
@@ -294,7 +295,7 @@ export default function ScheduleView({
                 border: "1px solid rgba(66,133,244,0.4)",
                 background: "rgba(66,133,244,0.08)",
                 color: "#4285F4",
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 fontWeight: 600,
                 fontSize: 13,
                 textDecoration: "none",
@@ -339,7 +340,7 @@ export default function ScheduleView({
               )}
               <span
                 style={{
-                  fontFamily: "Orbitron, monospace",
+                  fontFamily: "var(--font-display)",
                   fontSize: 12,
                   fontWeight: 700,
                   color: week.isActive ? "#22C55E" : T.textMuted,
@@ -350,7 +351,7 @@ export default function ScheduleView({
               {week.isActive && (
                 <span
                   style={{
-                    fontFamily: "Orbitron, monospace",
+                    fontFamily: "var(--font-display)",
                     fontSize: 10,
                     fontWeight: 700,
                     color: "#22C55E",
@@ -366,7 +367,7 @@ export default function ScheduleView({
               {week.isPast && (
                 <span
                   style={{
-                    fontFamily: "Orbitron, monospace",
+                    fontFamily: "var(--font-display)",
                     fontSize: 10,
                     color: T.textFaint,
                   }}
@@ -376,7 +377,7 @@ export default function ScheduleView({
               )}
               <span
                 style={{
-                  fontFamily: "Orbitron, monospace",
+                  fontFamily: "var(--font-display)",
                   fontSize: 11,
                   color: T.textFaint,
                   marginLeft: "auto",
@@ -459,7 +460,7 @@ export default function ScheduleView({
                         />
                         <span
                           style={{
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             fontSize: 9,
                             fontWeight: 700,
                             color: accent,
@@ -472,7 +473,7 @@ export default function ScheduleView({
                       </div>
                       <p
                         style={{
-                          fontFamily: "Rajdhani, sans-serif",
+                          fontFamily: "var(--font-body)",
                           fontWeight: 800,
                           fontSize: 14,
                           color: "var(--text-primary)",
@@ -483,7 +484,7 @@ export default function ScheduleView({
                           textOverflow: "ellipsis",
                         }}
                       >
-                        {s.series_name}
+                        {displaySeriesName(s.series_name)}
                       </p>
 
                       {/* Track */}
@@ -549,7 +550,7 @@ export default function ScheduleView({
                             borderRadius: 20,
                             fontSize: 11,
                             fontWeight: 700,
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             background: lic.color + "22",
                             border: `1px solid ${lic.color}40`,
                             color: lic.color,
@@ -566,7 +567,7 @@ export default function ScheduleView({
                             borderRadius: 20,
                             fontSize: 11,
                             fontWeight: 700,
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             background: T.rowBg,
                             border: `1px solid ${T.rowBorder}`,
                             color: T.textMuted,
@@ -583,7 +584,7 @@ export default function ScheduleView({
                             borderRadius: 20,
                             fontSize: 11,
                             fontWeight: 700,
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             background: T.rowBg,
                             border: `1px solid ${T.rowBorder}`,
                             color: T.textMuted,
@@ -601,13 +602,13 @@ export default function ScheduleView({
                               borderRadius: 20,
                               fontSize: 11,
                               fontWeight: 700,
-                              fontFamily: "Orbitron, monospace",
+                              fontFamily: "var(--font-display)",
                               background: "rgba(234,179,8,0.12)",
                               border: "1px solid rgba(234,179,8,0.3)",
                               color: "#EAB308",
                             }}
                           >
-                            <Trophy size={9} /> Official
+                            <Trophy size={9} /> {t.official}
                           </span>
                         )}
                       </div>

@@ -87,7 +87,7 @@ export default function InstallBanner() {
         <div style={{ flex: 1, minWidth: 0 }}>
           <p
             style={{
-              fontFamily: "Syne, sans-serif",
+              fontFamily: "var(--font-display)",
               fontWeight: 800,
               fontSize: 13,
               color: isDark ? "white" : "#0F172A",
@@ -98,7 +98,7 @@ export default function InstallBanner() {
           </p>
           <p
             style={{
-              fontFamily: "Rajdhani, sans-serif",
+              fontFamily: "var(--font-body)",
               fontSize: 12,
               color: isDark ? "#CBD5E1" : "#334155",
               margin: "2px 0 0",
@@ -122,7 +122,7 @@ export default function InstallBanner() {
               cursor: "pointer",
               background: "#E8002D",
               color: "white",
-              fontFamily: "Rajdhani, sans-serif",
+              fontFamily: "var(--font-body)",
               fontWeight: 700,
               fontSize: 13,
             }}

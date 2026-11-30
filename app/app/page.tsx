@@ -358,7 +358,7 @@ export default function HomePage() {
           {!isMobile && (
             <span
               style={{
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
                 fontWeight: 900,
                 fontSize: 14,
                 color: "var(--text-primary)",
@@ -406,13 +406,13 @@ export default function HomePage() {
                       borderRadius: 8,
                       border: "none",
                       cursor: "pointer",
-                      fontFamily: "Rajdhani, sans-serif",
+                      fontFamily: "var(--font-body)",
                       fontWeight: 700,
                       fontSize: 13,
                       background: active
                         ? "rgba(232,0,45,0.14)"
                         : "transparent",
-                      color: active ? "#E8002D" : "#64748B",
+                      color: active ? "#E8002D" : "var(--text-muted)",
                       transition: "all 0.15s",
                       whiteSpace: "nowrap",
                     }}
@@ -461,11 +461,11 @@ export default function HomePage() {
                     borderRadius: 10,
                     border: "none",
                     cursor: "pointer",
-                    fontFamily: "Rajdhani, sans-serif",
+                    fontFamily: "var(--font-body)",
                     fontWeight: 600,
                     fontSize: 13,
                     background: active ? "rgba(232,0,45,0.10)" : "transparent",
-                    color: active ? "#E8002D" : "#64748B",
+                    color: active ? "#E8002D" : "var(--text-muted)",
                     transition: "all 0.15s",
                   }}
                 >
@@ -485,11 +485,11 @@ export default function HomePage() {
                   borderRadius: 10,
                   border: "none",
                   cursor: "pointer",
-                  fontFamily: "Rajdhani, sans-serif",
+                  fontFamily: "var(--font-body)",
                   fontWeight: 600,
                   fontSize: 13,
                   background: "transparent",
-                  color: "#64748B",
+                  color: "var(--text-muted)",
                   transition: "all 0.15s",
                 }}
                 onMouseEnter={(e) => {
@@ -498,7 +498,7 @@ export default function HomePage() {
                     "rgba(232,0,45,0.07)";
                 }}
                 onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.color = "#64748B";
+                  (e.currentTarget as HTMLElement).style.color = "var(--text-muted)";
                   (e.currentTarget as HTMLElement).style.background =
                     "transparent";
                 }}
@@ -524,7 +524,7 @@ export default function HomePage() {
                   border: "1px solid var(--border)",
                   background: "var(--bg-card)",
                   cursor: "pointer",
-                  fontFamily: "Rajdhani, sans-serif",
+                  fontFamily: "var(--font-body)",
                   fontWeight: 600,
                   fontSize: 13,
                   color: "var(--text-muted)",
@@ -567,7 +567,7 @@ export default function HomePage() {
                   borderRadius: 10,
                   border: "none",
                   cursor: "pointer",
-                  fontFamily: "Rajdhani, sans-serif",
+                  fontFamily: "var(--font-body)",
                   fontWeight: 700,
                   fontSize: 13,
                   background: "#E8002D",
@@ -630,7 +630,7 @@ export default function HomePage() {
             <div>
               <p
                 style={{
-                  fontFamily: "Orbitron, monospace",
+                  fontFamily: "var(--font-display)",
                   fontSize: 10,
                   color: "var(--text-muted)",
                   textTransform: "uppercase",
@@ -660,7 +660,7 @@ export default function HomePage() {
                           ? "rgba(232,0,45,0.10)"
                           : "var(--bg-card)",
                         color: active ? "#E8002D" : "var(--text-muted)",
-                        fontFamily: "Rajdhani, sans-serif",
+                        fontFamily: "var(--font-body)",
                         fontWeight: 700,
                         fontSize: 14,
                         cursor: "pointer",
@@ -711,7 +711,7 @@ export default function HomePage() {
                     : "var(--bg-card)",
                 color:
                   activeSection === item.id ? "#E8002D" : "var(--text-primary)",
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 fontWeight: 600,
                 fontSize: 15,
                 cursor: "pointer",
@@ -728,7 +728,7 @@ export default function HomePage() {
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <span
               style={{
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
                 fontSize: 11,
                 color: "var(--text-muted)",
                 textTransform: "uppercase",
@@ -754,7 +754,7 @@ export default function HomePage() {
                 border: "1px solid rgba(239,68,68,0.3)",
                 background: "rgba(239,68,68,0.08)",
                 color: "#EF4444",
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 fontWeight: 700,
                 fontSize: 15,
                 cursor: "pointer",
@@ -777,7 +777,7 @@ export default function HomePage() {
                 borderRadius: 12,
                 background: "#E8002D",
                 color: "white",
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 fontWeight: 700,
                 fontSize: 15,
                 border: "none",
@@ -816,7 +816,7 @@ export default function HomePage() {
             <Info size={13} color="#E8002D" style={{ flexShrink: 0 }} />
             <span
               style={{
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 fontSize: 13,
                 color: isDark ? "#888888" : "#666666",
                 flex: 1,
@@ -827,7 +827,7 @@ export default function HomePage() {
             <button
               onClick={() => setShowLogin(true)}
               style={{
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 fontSize: 12,
                 fontWeight: 700,
                 color: "#E8002D",
@@ -876,7 +876,7 @@ export default function HomePage() {
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <h1
               style={{
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
                 fontSize: isMobile ? 15 : 20,
                 fontWeight: 900,
                 color: "var(--text-primary)",
@@ -904,7 +904,7 @@ export default function HomePage() {
                       display: "inline-flex",
                       alignItems: "center",
                       gap: 5,
-                      fontFamily: "Orbitron, monospace",
+                      fontFamily: "var(--font-display)",
                       fontSize: isMobile ? 11 : 13,
                       fontWeight: 700,
                       color: isDark ? "#888888" : "#888888",
@@ -918,7 +918,7 @@ export default function HomePage() {
           </div>
           <span
             style={{
-              fontFamily: "Orbitron, monospace",
+              fontFamily: "var(--font-display)",
               fontSize: 12,
               color: T.textFaint,
             }}
@@ -931,7 +931,7 @@ export default function HomePage() {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 5,
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
                 fontSize: 10,
                 fontWeight: 600,
                 color: "#22C55E",
@@ -1006,7 +1006,7 @@ export default function HomePage() {
                       : "transparent",
                   color:
                     viewMode === v.mode ? "var(--text-primary)" : T.textFaint,
-                  fontFamily: "Rajdhani, sans-serif",
+                  fontFamily: "var(--font-body)",
                   fontWeight: 600,
                   fontSize: 13,
                   transition: "all 0.15s",
@@ -1028,7 +1028,7 @@ export default function HomePage() {
                       color: "white",
                       fontSize: 9,
                       fontWeight: 800,
-                      fontFamily: "Orbitron, monospace",
+                      fontFamily: "var(--font-display)",
                     }}
                   >
                     {v.badge}
@@ -1118,7 +1118,7 @@ export default function HomePage() {
                 </div>
                 <p
                   style={{
-                    fontFamily: "Rajdhani, sans-serif",
+                    fontFamily: "var(--font-body)",
                     fontSize: 20,
                     fontWeight: 800,
                     color: T.emptyTitle,
@@ -1151,7 +1151,7 @@ export default function HomePage() {
                     color: T.btnColor,
                     cursor: "pointer",
                     fontSize: 14,
-                    fontFamily: "Rajdhani, sans-serif",
+                    fontFamily: "var(--font-body)",
                     fontWeight: 600,
                   }}
                 >
@@ -1241,7 +1241,7 @@ export default function HomePage() {
                 </div>
                 <span
                   style={{
-                    fontFamily: "Rajdhani, sans-serif",
+                    fontFamily: "var(--font-body)",
                     fontWeight: 900,
                     fontSize: 17,
                     color: "var(--text-primary)",
@@ -1267,7 +1267,7 @@ export default function HomePage() {
               <div>
                 <p
                   style={{
-                    fontFamily: "Orbitron, monospace",
+                    fontFamily: "var(--font-display)",
                     fontSize: 10,
                     fontWeight: 600,
                     color: T.textDimmed,
@@ -1311,7 +1311,7 @@ export default function HomePage() {
               <div>
                 <p
                   style={{
-                    fontFamily: "Orbitron, monospace",
+                    fontFamily: "var(--font-display)",
                     fontSize: 10,
                     fontWeight: 600,
                     color: T.textDimmed,
@@ -1454,7 +1454,6 @@ export default function HomePage() {
       <InstallBanner />
 
       <style jsx global>{`
-        @import url("https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap");
         * {
           box-sizing: border-box;
         }

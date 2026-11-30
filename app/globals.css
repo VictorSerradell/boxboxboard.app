@@ -26,7 +26,7 @@
   --text-primary:   #F0F0F0;
   --text-secondary: #CBD5E1;
   --text-muted:     #94A3B8;
-  --text-faint:     #64748B;
+  --text-faint:     #8B95A7;
   --text-dimmed:    #334155;
 
   --skeleton-a:     #1C1C1C;
@@ -53,8 +53,8 @@
 
   --text-primary:   #0F172A;
   --text-secondary: #334155;
-  --text-muted:     #64748B;
-  --text-faint:     #94A3B8;
+  --text-muted:     #475569;
+  --text-faint:     #64748B;
   --text-dimmed:    #CBD5E1;
 
   --skeleton-a:     #EBEBEF;
@@ -73,7 +73,7 @@ body {
   color: var(--text-primary);
   transition: background 0.25s ease, color 0.25s ease;
   margin: 0;
-  font-family: 'Rajdhani', system-ui, sans-serif;
+  font-family: var(--font-body);
   min-height: 100%;
 }
 
@@ -161,11 +161,17 @@ a:focus-visible,
   }
 }
 
-/* ── Font aliases ────────────────────────────────────────── */
+/* ── Font aliases ────────────────────────────────────────────
+   next/font registers the families under generated names
+   (e.g. "__Orbitron_10ea0f") and exposes them as --font-orbitron /
+   --font-rajdhani on <html>. Always reference these tokens, never the
+   literal family name, or the browser silently falls back. */
 :root {
-  --font-family-heading: 'Orbitron', monospace;
-  --font-family-body:    'Rajdhani', sans-serif;
-  --font-family-mono:    'Orbitron', monospace;
+  --font-display: var(--font-orbitron), 'Orbitron', monospace;
+  --font-body:    var(--font-rajdhani), 'Rajdhani', system-ui, sans-serif;
+  --font-family-heading: var(--font-display);
+  --font-family-body:    var(--font-body);
+  --font-family-mono:    var(--font-display);
 }
 
 /* ── Card glass effect over carbon — dark mode ───────────── */

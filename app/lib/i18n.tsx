@@ -35,6 +35,11 @@ export interface Translations {
   official: string;
   fixed: string;
   open: string;
+  ranked: string;
+  unranked: string;
+  weeksShort: (n: number) => string;
+  next: string;
+  activeThisWeek: string;
   wkLive: (n: number) => string;
   now: string;
   noSeriesFound: string;
@@ -186,6 +191,11 @@ const translations: Record<Lang, Translations> = {
     official: "Official",
     fixed: "Fixed",
     open: "Open",
+    ranked: "Ranked",
+    unranked: "Unranked",
+    weeksShort: (n: number) => `${n} wks`,
+    next: "Next",
+    activeThisWeek: "Active this week",
     // Active week
     wkLive: (n: number) => `WK ${n} LIVE`,
     now: "NOW",
@@ -412,6 +422,11 @@ const translations: Record<Lang, Translations> = {
     official: "Oficial",
     fixed: "Fijo",
     open: "Libre",
+    ranked: "Ranked",
+    unranked: "Unranked",
+    weeksShort: (n: number) => `${n} sem.`,
+    next: "Próxima",
+    activeThisWeek: "Activo esta semana",
     // Active week
     wkLive: (n: number) => `SEM ${n} EN VIVO`,
     now: "AHORA",

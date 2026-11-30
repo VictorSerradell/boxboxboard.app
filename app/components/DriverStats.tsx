@@ -149,7 +149,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
             borderRadius: 6,
             background: licColor + "25",
             border: `1px solid ${licColor}50`,
-            fontFamily: "Orbitron, monospace",
+            fontFamily: "var(--font-display)",
             fontSize: 10,
             fontWeight: 800,
             color: licColor,
@@ -163,7 +163,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
         {/* Name */}
         <span
           style={{
-            fontFamily: "Rajdhani, sans-serif",
+            fontFamily: "var(--font-body)",
             fontWeight: 700,
             fontSize: 13,
             color: "#22C55E",
@@ -175,7 +175,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
         {/* Primary iRating */}
         <span
           style={{
-            fontFamily: "Orbitron, monospace",
+            fontFamily: "var(--font-display)",
             fontSize: 12,
             fontWeight: 600,
             color: "#3B9EFF",
@@ -236,7 +236,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
               <div>
                 <p
                   style={{
-                    fontFamily: "Rajdhani, sans-serif",
+                    fontFamily: "var(--font-body)",
                     fontWeight: 800,
                     fontSize: 15,
                     color: "var(--text-primary)",
@@ -248,7 +248,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
                 {memberSince && (
                   <p
                     style={{
-                      fontFamily: "Orbitron, monospace",
+                      fontFamily: "var(--font-display)",
                       fontSize: 10,
                       color: T.textMuted,
                       margin: "2px 0 0",
@@ -273,7 +273,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
           <div style={{ padding: "10px 12px" }}>
             <p
               style={{
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
                 fontSize: 9,
                 color: T.textMuted,
                 textTransform: "uppercase",
@@ -315,7 +315,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
                         borderRadius: 6,
                         background: lc + "20",
                         border: `1px solid ${lc}40`,
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         fontSize: 10,
                         fontWeight: 800,
                         color: lc,
@@ -329,7 +329,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
                     {/* Category */}
                     <span
                       style={{
-                        fontFamily: "Rajdhani, sans-serif",
+                        fontFamily: "var(--font-body)",
                         fontWeight: 600,
                         fontSize: 12,
                         color: T.text,
@@ -350,7 +350,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
                         <TrendingUp size={10} color="#3B9EFF" />
                         <span
                           style={{
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             fontSize: 12,
                             fontWeight: 700,
                             color: "#3B9EFF",
@@ -370,7 +370,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
                         <Shield size={10} color={SR_COLOR(s.sr)} />
                         <span
                           style={{
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             fontSize: 11,
                             fontWeight: 600,
                             color: SR_COLOR(s.sr),
@@ -381,7 +381,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
                         {s.starts > 0 && (
                           <span
                             style={{
-                              fontFamily: "Orbitron, monospace",
+                              fontFamily: "var(--font-display)",
                               fontSize: 10,
                               color: T.textMuted,
                               marginLeft: 4,
@@ -408,7 +408,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
             {!licenses?.length && !(user as any).cust_id && (
               <p
                 style={{
-                  fontFamily: "Orbitron, monospace",
+                  fontFamily: "var(--font-display)",
                   fontSize: 10,
                   color: T.textMuted,
                   margin: "0 0 8px 2px",
@@ -430,7 +430,7 @@ export default function DriverStats({ user, memberSince, onLogout }: Props) {
                 border: `1px solid ${T.logoutBorder}`,
                 background: T.logoutBg,
                 cursor: "pointer",
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 fontWeight: 700,
                 fontSize: 13,
                 color: "#EF4444",

@@ -18,7 +18,7 @@ import { getCurrentRaceWeek } from "../lib/season-week";
 import { useTheme } from "../lib/theme";
 import { useT } from "../lib/i18n";
 import { useIsMobile } from "../lib/useBreakpoint";
-import { CATEGORY_STYLES, LICENSE_CONFIG } from "../lib/tokens";
+import { CATEGORY_STYLES, LICENSE_CONFIG, accentText, displaySeriesName } from "../lib/tokens";
 
 interface SeriesCardProps {
   series: SeriesSeason;
@@ -139,6 +139,7 @@ function SeriesCard({
     series.season_quarter,
   );
   const accent = catStyle.accent;
+  const accentInk = accentText(accent, isDark);
   const activeTrack = currentWeek !== null ? tracks[currentWeek] : null;
 
   const T = {
@@ -406,10 +407,10 @@ function SeriesCard({
           />
           <span
             style={{
-              fontFamily: "Orbitron, monospace",
+              fontFamily: "var(--font-display)",
               fontSize: 9,
               fontWeight: 700,
-              color: accent,
+              color: accentInk,
               letterSpacing: "0.12em",
               textTransform: "uppercase",
             }}
@@ -425,7 +426,7 @@ function SeriesCard({
                 padding: "1px 6px",
                 borderRadius: 20,
                 background: "rgba(34,197,94,0.85)",
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
                 fontSize: 8,
                 fontWeight: 700,
                 color: "#fff",
@@ -491,10 +492,10 @@ function SeriesCard({
               />
               <span
                 style={{
-                  fontFamily: "Orbitron, monospace",
+                  fontFamily: "var(--font-display)",
                   fontSize: 10,
                   fontWeight: 700,
-                  color: accent,
+                  color: accentInk,
                   letterSpacing: "0.14em",
                   textTransform: "uppercase",
                 }}
@@ -511,7 +512,7 @@ function SeriesCard({
                     borderRadius: 20,
                     background: "rgba(232,121,249,0.15)",
                     border: "1px solid rgba(232,121,249,0.35)",
-                    fontFamily: "Orbitron, monospace",
+                    fontFamily: "var(--font-display)",
                     fontSize: 9,
                     fontWeight: 700,
                     color: "#E879F9",
@@ -530,7 +531,7 @@ function SeriesCard({
                     borderRadius: 20,
                     background: "rgba(34,197,94,0.15)",
                     border: "1px solid rgba(34,197,94,0.35)",
-                    fontFamily: "Orbitron, monospace",
+                    fontFamily: "var(--font-display)",
                     fontSize: 9,
                     fontWeight: 700,
                     color: "#22C55E",
@@ -657,7 +658,7 @@ function SeriesCard({
         {/* Series name */}
         <h3
           style={{
-            fontFamily: "Rajdhani, sans-serif",
+            fontFamily: "var(--font-body)",
             fontSize: 14,
             fontWeight: 700,
             color: T.seriesName,
@@ -667,7 +668,7 @@ function SeriesCard({
             textTransform: "uppercase",
           }}
         >
-          {series.series_name ?? series.season_name ?? "—"}
+          {displaySeriesName(series.series_name ?? series.season_name) || "—"}
         </h3>
 
         {/* Badges */}
@@ -678,7 +679,7 @@ function SeriesCard({
               borderRadius: 20,
               fontSize: 11,
               fontWeight: 700,
-              fontFamily: "Orbitron, monospace",
+              fontFamily: "var(--font-display)",
               background: licConfig.color + "22",
               border: `1px solid ${licConfig.color}50`,
               color: licConfig.color,
@@ -695,7 +696,7 @@ function SeriesCard({
               borderRadius: 20,
               fontSize: 11,
               fontWeight: 700,
-              fontFamily: "Orbitron, monospace",
+              fontFamily: "var(--font-display)",
               background: series.fixed_setup
                 ? "rgba(232,0,45,0.10)"
                 : "rgba(34,197,94,0.14)",
@@ -716,7 +717,7 @@ function SeriesCard({
                 borderRadius: 20,
                 fontSize: 11,
                 fontWeight: 700,
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
                 background: "rgba(234,179,8,0.14)",
                 border: "1px solid rgba(234,179,8,0.38)",
                 color: "#EAB308",
@@ -746,7 +747,7 @@ function SeriesCard({
         >
           <span
             style={{
-              fontFamily: "Orbitron, monospace",
+              fontFamily: "var(--font-display)",
               fontSize: 10,
               fontWeight: 600,
               color: T.labelColor,
@@ -758,12 +759,12 @@ function SeriesCard({
           </span>
           <span
             style={{
-              fontFamily: "Orbitron, monospace",
+              fontFamily: "var(--font-display)",
               fontSize: 10,
-              color: accent + "AA",
+              color: accentInk,
             }}
           >
-            {weekCount} wks
+            {t.weeksShort(weekCount)}
           </span>
         </div>
 
@@ -786,10 +787,10 @@ function SeriesCard({
               >
                 <span
                   style={{
-                    fontFamily: "Orbitron, monospace",
+                    fontFamily: "var(--font-display)",
                     fontSize: 10,
                     fontWeight: 700,
-                    color: accent,
+                    color: accentInk,
                     minWidth: 24,
                     flexShrink: 0,
                   }}
@@ -843,7 +844,7 @@ function SeriesCard({
                 {isActive && (
                   <span
                     style={{
-                      fontFamily: "Orbitron, monospace",
+                      fontFamily: "var(--font-display)",
                       fontSize: 9,
                       fontWeight: 700,
                       color: "#22C55E",
@@ -872,7 +873,7 @@ function SeriesCard({
             >
               <span
                 style={{
-                  fontFamily: "Orbitron, monospace",
+                  fontFamily: "var(--font-display)",
                   fontSize: 11,
                   color: T.moreTracksText,
                 }}
@@ -902,7 +903,7 @@ function SeriesCard({
           countdown
             ? {
                 icon: <Clock size={12} strokeWidth={2} />,
-                label: "NEXT",
+                label: t.next,
                 value: countdown,
                 accent: true,
               }
@@ -929,7 +930,7 @@ function SeriesCard({
                 display: "flex",
                 alignItems: "center",
                 gap: 5,
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
                 fontSize: 10,
                 textTransform: "uppercase",
                 letterSpacing: "0.1em",
@@ -940,7 +941,7 @@ function SeriesCard({
             </span>
             <span
               style={{
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
                 fontSize: 15,
                 fontWeight: 700,
                 color: stat.accent ? accent : T.statValue,

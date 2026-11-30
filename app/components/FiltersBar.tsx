@@ -43,11 +43,15 @@ const LICENSES: { label: string; value: LicenseLevel; color: string }[] = [
   { label: "A", value: 4, color: "#E8002D" },
 ];
 
-const STATUSES: { label: string; value: SessionType; color: string }[] = [
-  { label: "Fixed", value: "FIXED", color: "#E8002D" },
-  { label: "Open", value: "OPEN", color: "#22C55E" },
-  { label: "Ranked", value: "RANKED", color: "#A855F7" },
-  { label: "Unranked", value: "UNRANKED", color: "#777777" },
+const STATUSES: {
+  labelKey: "fixed" | "open" | "ranked" | "unranked";
+  value: SessionType;
+  color: string;
+}[] = [
+  { labelKey: "fixed", value: "FIXED", color: "#E8002D" },
+  { labelKey: "open", value: "OPEN", color: "#22C55E" },
+  { labelKey: "ranked", value: "RANKED", color: "#A855F7" },
+  { labelKey: "unranked", value: "UNRANKED", color: "#777777" },
 ];
 
 function FiltersBar({
@@ -179,7 +183,7 @@ function FiltersBar({
           color: active ? (color ?? "#3B9EFF") : c.color,
           fontSize: 13,
           fontWeight: 600,
-          fontFamily: "Rajdhani, sans-serif",
+          fontFamily: "var(--font-body)",
           cursor: "pointer",
           whiteSpace: "nowrap",
           transition: "all 0.15s ease",
@@ -220,7 +224,7 @@ function FiltersBar({
       {/* Type */}
       <span
         style={{
-          fontFamily: "Orbitron, monospace",
+          fontFamily: "var(--font-display)",
           fontSize: 10,
           color: T.groupLabel,
           textTransform: "uppercase",
@@ -263,7 +267,7 @@ function FiltersBar({
       {/* License */}
       <span
         style={{
-          fontFamily: "Orbitron, monospace",
+          fontFamily: "var(--font-display)",
           fontSize: 10,
           color: T.groupLabel,
           textTransform: "uppercase",
@@ -295,7 +299,7 @@ function FiltersBar({
       {/* Status */}
       <span
         style={{
-          fontFamily: "Orbitron, monospace",
+          fontFamily: "var(--font-display)",
           fontSize: 10,
           color: T.groupLabel,
           textTransform: "uppercase",
@@ -306,7 +310,7 @@ function FiltersBar({
       {STATUSES.map((s) => (
         <div key={s.value}>
           {chip({
-            label: s.label,
+            label: t[s.labelKey],
             active: safeFilters.statuses.includes(s.value),
             color: s.color,
             onClick: () => toggleStatus(s.value),
@@ -365,7 +369,7 @@ function FiltersBar({
             color: T.resetColor,
             fontSize: 13,
             fontWeight: 600,
-            fontFamily: "Rajdhani, sans-serif",
+            fontFamily: "var(--font-body)",
             cursor: "pointer",
           }}
           onMouseEnter={(e) => {
@@ -404,7 +408,7 @@ function FiltersBar({
           >
             <span
               style={{
-                fontFamily: "Orbitron, monospace",
+                fontFamily: "var(--font-display)",
                 fontSize: 10,
                 color: T.groupLabel,
                 textTransform: "uppercase",
@@ -437,7 +441,7 @@ function FiltersBar({
                     color: active ? lic.color : T.chipDefault.color,
                     fontSize: 12,
                     fontWeight: 700,
-                    fontFamily: "Orbitron, monospace",
+                    fontFamily: "var(--font-display)",
                     cursor: "pointer",
                     transition: "all 0.15s",
                     flexShrink: 0,
@@ -485,7 +489,7 @@ function FiltersBar({
                   borderRadius: 20,
                   border: `1px solid ${lic.color}50`,
                   background: lic.color + "15",
-                  fontFamily: "Orbitron, monospace",
+                  fontFamily: "var(--font-display)",
                   fontSize: 11,
                   fontWeight: 700,
                   color: lic.color,
@@ -540,7 +544,7 @@ function FiltersBar({
               width: 200,
               outline: "none",
               transition: "all 0.15s",
-              fontFamily: "Rajdhani, sans-serif",
+              fontFamily: "var(--font-body)",
             }}
             onFocus={(e) => {
               e.currentTarget.style.width = "256px";
@@ -612,7 +616,7 @@ function FiltersBar({
                 paddingTop: 8,
                 paddingBottom: 8,
                 outline: "none",
-                fontFamily: "Rajdhani, sans-serif",
+                fontFamily: "var(--font-body)",
                 boxSizing: "border-box",
               }}
             />
@@ -632,7 +636,7 @@ function FiltersBar({
               border: `1px solid ${activeCount > 0 ? "rgba(232,0,45,0.1)" : T.barBorder}`,
               background: activeCount > 0 ? "rgba(232,0,45,0.1)" : T.searchBg,
               color: activeCount > 0 ? "#3B9EFF" : T.groupLabel,
-              fontFamily: "Rajdhani, sans-serif",
+              fontFamily: "var(--font-body)",
               fontWeight: 600,
               fontSize: 13,
               cursor: "pointer",
@@ -702,7 +706,7 @@ function FiltersBar({
               >
                 <span
                   style={{
-                    fontFamily: "Rajdhani, sans-serif",
+                    fontFamily: "var(--font-body)",
                     fontWeight: 800,
                     fontSize: 16,
                     color: "var(--text-primary)",

@@ -1,4 +1,5 @@
 "use client";
+import { displaySeriesName } from "../lib/tokens";
 import { useT } from "../lib/i18n";
 // /app/components/CompareBar.tsx
 // Panel inferior fijo para comparar hasta 3 series en paralelo
@@ -100,7 +101,7 @@ export default function CompareBar({ series, onRemove, onClear }: Props) {
           <GitCompare size={15} color="#E8002D" />
           <span
             style={{
-              fontFamily: "Rajdhani, sans-serif",
+              fontFamily: "var(--font-body)",
               fontWeight: 800,
               fontSize: 14,
               color: "#E8002D",
@@ -123,7 +124,7 @@ export default function CompareBar({ series, onRemove, onClear }: Props) {
                     borderRadius: 20,
                     background: accent + "18",
                     border: `1px solid ${accent}35`,
-                    fontFamily: "Orbitron, monospace",
+                    fontFamily: "var(--font-display)",
                     fontSize: 10,
                     fontWeight: 700,
                     color: accent,
@@ -177,7 +178,7 @@ export default function CompareBar({ series, onRemove, onClear }: Props) {
               border: `1px solid ${T.closeBtnBorder}`,
               color: T.textMuted,
               fontSize: 12,
-              fontFamily: "Rajdhani, sans-serif",
+              fontFamily: "var(--font-body)",
               fontWeight: 600,
             }}
           >
@@ -252,7 +253,7 @@ export default function CompareBar({ series, onRemove, onClear }: Props) {
                     />
                     <span
                       style={{
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         fontSize: 9,
                         fontWeight: 700,
                         color: accent,
@@ -265,7 +266,7 @@ export default function CompareBar({ series, onRemove, onClear }: Props) {
                   </div>
                   <p
                     style={{
-                      fontFamily: "Rajdhani, sans-serif",
+                      fontFamily: "var(--font-body)",
                       fontWeight: 800,
                       fontSize: 13,
                       color: T.text,
@@ -273,7 +274,7 @@ export default function CompareBar({ series, onRemove, onClear }: Props) {
                       lineHeight: 1.25,
                     }}
                   >
-                    {s.series_name}
+                    {displaySeriesName(s.series_name)}
                   </p>
                   <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                     <span
@@ -282,7 +283,7 @@ export default function CompareBar({ series, onRemove, onClear }: Props) {
                         borderRadius: 20,
                         fontSize: 11,
                         fontWeight: 700,
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         background: lic.color + "22",
                         border: `1px solid ${lic.color}40`,
                         color: lic.color,
@@ -296,7 +297,7 @@ export default function CompareBar({ series, onRemove, onClear }: Props) {
                         borderRadius: 20,
                         fontSize: 11,
                         fontWeight: 700,
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         background: s.fixed_setup
                           ? "rgba(232,0,45,0.1)"
                           : "rgba(34,197,94,0.12)",
@@ -312,13 +313,13 @@ export default function CompareBar({ series, onRemove, onClear }: Props) {
                         borderRadius: 20,
                         fontSize: 11,
                         fontWeight: 700,
-                        fontFamily: "Orbitron, monospace",
+                        fontFamily: "var(--font-display)",
                         background: T.rowBg,
                         border: `1px solid ${T.rowBorder}`,
                         color: T.textMuted,
                       }}
                     >
-                      {s.schedules?.length ?? 0} wks
+                      {t.weeksShort(s.schedules?.length ?? 0)}
                     </span>
                   </div>
                 </div>
@@ -351,7 +352,7 @@ export default function CompareBar({ series, onRemove, onClear }: Props) {
                       >
                         <span
                           style={{
-                            fontFamily: "Orbitron, monospace",
+                            fontFamily: "var(--font-display)",
                             fontSize: 10,
                             fontWeight: 700,
                             color: isActive ? accent : T.textMuted,
@@ -411,7 +412,7 @@ export default function CompareBar({ series, onRemove, onClear }: Props) {
                         {isActive && (
                           <span
                             style={{
-                              fontFamily: "Orbitron, monospace",
+                              fontFamily: "var(--font-display)",
                               fontSize: 8,
                               fontWeight: 700,
                               color: "#22C55E",

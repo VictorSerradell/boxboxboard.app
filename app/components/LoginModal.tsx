@@ -118,7 +118,7 @@ export default function LoginModal({ onClose }: LoginModalProps) {
         <h2
           id="login-modal-title"
           style={{
-            fontFamily: "Rajdhani, sans-serif",
+            fontFamily: "var(--font-body)",
             fontWeight: 900,
             fontSize: 20,
             color: "var(--text-primary)",
@@ -202,7 +202,7 @@ export default function LoginModal({ onClose }: LoginModalProps) {
             border: "none",
             borderRadius: 12,
             cursor: "pointer",
-            fontFamily: "Rajdhani, sans-serif",
+            fontFamily: "var(--font-body)",
             fontWeight: 900,
             fontSize: 14,
             color: "#FFFFFF",

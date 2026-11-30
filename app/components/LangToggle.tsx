@@ -36,7 +36,7 @@ export default function LangToggle() {
             borderRadius: 8,
             border: "none",
             cursor: "pointer",
-            fontFamily: "Orbitron, monospace",
+            fontFamily: "var(--font-display)",
             fontWeight: 700,
             fontSize: 12,
             letterSpacing: "0.06em",

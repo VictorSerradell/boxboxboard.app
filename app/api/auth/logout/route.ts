@@ -1,6 +1,9 @@
 // /app/api/auth/logout/route.ts
 import { NextResponse } from "next/server";
 
+// Must run on every request so the cookie-clearing headers are always sent.
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const base = process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
   const response = NextResponse.redirect(`${base}/app`);

@@ -1,14 +1,10 @@
 // /app/api/user/favorites/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { getUserDoc, upsertUserDoc } from "../../../lib/mongodb";
+import { getSessionCustId } from "../../../lib/session";
 
 function getAuth(request: NextRequest): number | null {
-  // Require BOTH iracing_cust_id AND iracing_access_token to be present
-  // This prevents cookie forgery attacks
-  const custId = Number(request.cookies.get("iracing_cust_id")?.value);
-  const hasToken = !!request.cookies.get("iracing_access_token")?.value;
-  if (!hasToken || isNaN(custId) || custId === 0) return null;
-  return custId;
+  return getSessionCustId(request);
 }
 
 export async function GET(request: NextRequest) {

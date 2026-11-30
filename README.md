@@ -94,8 +94,12 @@ NEXT_PUBLIC_BASE_URL    = https://boxboxboard.app
 IRACING_CLIENT_ID       = your_client_id
 IRACING_CLIENT_SECRET   = your_client_secret
 IRACING_REDIRECT_URI    = https://boxboxboard.app/api/auth/callback/iracing
-COOKIE_SECRET           = (run: openssl rand -base64 32)
+COOKIE_SECRET           = (run: openssl rand -base64 32)  # signs the session cookie
+MONGODB_URI             = mongodb+srv://...   # favourites and schedule
+CARTO_API_KEY           = your_carto_key      # optional, map tiles
 ```
+
+Never commit real values: `.env*` files are git-ignored except `.env.example`.
 
 ### 4. Custom domain
 

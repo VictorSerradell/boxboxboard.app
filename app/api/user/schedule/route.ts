@@ -1,12 +1,10 @@
 // /app/api/user/schedule/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { getUserDoc, upsertUserDoc } from "../../../lib/mongodb";
+import { getSessionCustId } from "../../../lib/session";
 
 function getAuth(request: NextRequest): number | null {
-  const custId = Number(request.cookies.get("iracing_cust_id")?.value);
-  const hasToken = !!request.cookies.get("iracing_access_token")?.value;
-  if (!hasToken || isNaN(custId) || custId === 0) return null;
-  return custId;
+  return getSessionCustId(request);
 }
 
 export async function GET(request: NextRequest) {

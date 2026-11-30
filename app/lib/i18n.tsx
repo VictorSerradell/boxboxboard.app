@@ -137,6 +137,16 @@ export interface Translations {
   yourSchedule: string;
   racingThisWeek: string;
   memberSince: string;
+  profileSince: (year: number) => string;
+  profileStarts: string;
+  profileStartsYear: string;
+  profileWins: string;
+  profileTop5: string;
+  profileWinPct: string;
+  profileSafety: string;
+  profileNoLicenses: string;
+  profileNoRaces: string;
+  profileIncidents: string;
   statsPerCategory: string;
   catRoad: string;
   catOval: string;
@@ -346,6 +356,16 @@ const translations: Record<Lang, Translations> = {
     racingThisWeek: "Racing this week",
     // Driver stats
     memberSince: "Member since",
+    profileSince: (y: number) => `Since ${y}`,
+    profileStarts: "Career starts",
+    profileStartsYear: "Starts this year",
+    profileWins: "Wins",
+    profileTop5: "Top 5",
+    profileWinPct: "Win %",
+    profileSafety: "Safety",
+    profileNoLicenses: "No license data",
+    profileNoRaces: "No recent races",
+    profileIncidents: "Inc",
     statsPerCategory: "Stats by category",
     catRoad: "Road",
     catOval: "Oval",
@@ -590,6 +610,16 @@ const translations: Record<Lang, Translations> = {
     racingThisWeek: "Corriendo esta semana",
     // Driver stats
     memberSince: "Miembro desde",
+    profileSince: (y: number) => `Desde ${y}`,
+    profileStarts: "Carreras",
+    profileStartsYear: "Carreras este año",
+    profileWins: "Victorias",
+    profileTop5: "Top 5",
+    profileWinPct: "% victorias",
+    profileSafety: "Seguridad",
+    profileNoLicenses: "Sin datos de licencias",
+    profileNoRaces: "Sin carreras recientes",
+    profileIncidents: "Inc.",
     statsPerCategory: "Stats por categoría",
     catRoad: "Carretera",
     catOval: "Óvalo",

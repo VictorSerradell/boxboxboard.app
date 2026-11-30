@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
 
     // ── Full profile ─────────────────────────────────────────
     if (action === "profile" && custId) {
-      const [memberData, memberInfo, summaryData] = await Promise.all([
+      const [memberData, memberInfo, summaryData, careerData] = await Promise.all([
         iracingFetch(
           `member/get?cust_ids=${custId}&include_licenses=false`,
           token,
@@ -58,6 +58,10 @@ export async function GET(request: NextRequest) {
           token,
         ),
         iracingFetch(`stats/member_summary?cust_id=${custId}`, token).catch(
+          () => null,
+        ),
+        // Career totals per category: the only endpoint with a real top-5 count.
+        iracingFetch(`stats/member_career?cust_id=${custId}`, token).catch(
           () => null,
         ),
       ]);
@@ -116,25 +120,51 @@ export async function GET(request: NextRequest) {
       console.log("[driver/profile] oval irating:", licenses.oval?.irating);
 
       const helmet = member?.helmet ?? null;
+      // Career totals summed over every category (stats/member_career).
+      // stats/member_summary only covers this year and has no top-5 field,
+      // which is why Top 5 used to show 0 next to dozens of wins.
+      const careerStats: any[] = Array.isArray(careerData?.stats)
+        ? careerData.stats
+        : [];
+      const career = careerStats.reduce(
+        (acc, c) => ({
+          starts: acc.starts + (Number(c?.starts) || 0),
+          wins: acc.wins + (Number(c?.wins) || 0),
+          top5: acc.top5 + (Number(c?.top5) || 0),
+        }),
+        { starts: 0, wins: 0, top5: 0 },
+      );
       const yr = summaryData?.this_year ?? {};
 
       const summary =
-        yr.num_official_sessions > 0
+        career.starts > 0
           ? {
-              total_starts: yr.num_official_sessions ?? 0,
-              total_wins: yr.num_official_wins ?? 0,
-              total_top5: yr.num_official_top5 ?? 0,
-              win_pct: (
-                (yr.num_official_wins / yr.num_official_sessions) *
-                100
-              ).toFixed(1),
+              scope: "career" as const,
+              total_starts: career.starts,
+              total_wins: career.wins,
+              total_top5: career.top5 as number | null,
+              win_pct: ((career.wins / career.starts) * 100).toFixed(1),
             }
-          : null;
+          : yr.num_official_sessions > 0
+            ? {
+                scope: "year" as const,
+                total_starts: yr.num_official_sessions ?? 0,
+                total_wins: yr.num_official_wins ?? 0,
+                total_top5: null,
+                win_pct: (
+                  ((yr.num_official_wins ?? 0) / yr.num_official_sessions) *
+                  100
+                ).toFixed(1),
+              }
+            : null;
 
       return NextResponse.json({
         cust_id: member?.cust_id,
         display_name: member?.display_name,
         club_name: member?.club_name ?? member?.flair_name ?? "",
+        // ISO country code of the driver's flair, used to show the country
+        // name in the visitor's language.
+        country_code: member?.flair_shortname ?? null,
         member_since: member?.member_since,
         helmet,
         licenses,

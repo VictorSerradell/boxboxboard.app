@@ -1,6 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
-import dynamic from "next/dynamic";
+import { useState, useEffect, useRef, useId } from "react";
 import type { CSSProperties } from "react";
 import {
   X,
@@ -17,12 +16,6 @@ import {
 } from "lucide-react";
 import { useTheme } from "../lib/theme";
 import { useT } from "../lib/i18n";
-
-// Load 3D viewer only on client, never on server
-const HelmetViewer3D = dynamic(() => import("./HelmetViewer3D"), {
-  ssr: false,
-  loading: () => null,
-});
 
 interface SearchResult {
   cust_id: number;
@@ -49,6 +42,7 @@ interface Profile {
   cust_id: number;
   display_name: string;
   club_name: string;
+  country_code?: string | null;
   member_since: string;
   licenses: Record<string, License>;
   helmet: {
@@ -58,9 +52,10 @@ interface Profile {
     color3: string;
   } | null;
   summary: {
+    scope?: "career" | "year";
     total_starts: number;
     total_wins: number;
-    total_top5: number;
+    total_top5: number | null;
     win_pct: string;
   } | null;
 }
@@ -103,7 +98,8 @@ const HelmetBadge = ({
   const c1 = helmet?.color1 ? `#${helmet.color1}` : "#3B9EFF";
   const c2 = helmet?.color2 ? `#${helmet.color2}` : "#1E3A5F";
   const c3 = helmet?.color3 ? `#${helmet.color3}` : "#F97316";
-  const id = `hc-${Math.random().toString(36).slice(2, 7)}`;
+  // Stable per-instance id for the SVG gradients/clip (colons break url(#…)).
+  const id = `hc-${useId().replace(/:/g, "")}`;
   return (
     <div
       style={{
@@ -114,13 +110,21 @@ const HelmetBadge = ({
         flexShrink: 0,
         boxShadow: `0 0 50px ${c1}50, 0 25px 60px rgba(0,0,0,0.6)`,
         border: "3px solid rgba(255,255,255,0.18)",
+        boxSizing: "border-box",
+        background: "#0B1220",
         position: "relative",
       }}
     >
+      {/* The helmet outline spans x 6–234, y 9–260; the padded viewBox puts
+          it in the middle of the frame with even margins. The SVG fills the
+          box inside the border instead of overflowing it, which used to clip
+          the right and bottom edges and push the helmet off-centre. */}
       <svg
-        viewBox="0 0 240 260"
-        width={size}
-        height={size * 1.08}
+        viewBox="-14 -10 268 290"
+        width="100%"
+        height="100%"
+        preserveAspectRatio="xMidYMid meet"
+        style={{ display: "block" }}
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
@@ -375,8 +379,34 @@ interface Props {
 
 export default function DriverProfile({ open, onClose }: Props) {
   const { theme } = useTheme();
-  const { t } = useT();
+  const { t, lang } = useT();
   const isDark = theme === "dark";
+
+  const catLabel = (key: string) =>
+    ({
+      oval: t.catOval,
+      sports_car: "Sports Car",
+      formula_car: "Formula",
+      dirt_oval: t.catDirtOval,
+      dirt_road: t.catDirtRoad,
+    })[key] ??
+    CATEGORY_LABELS[key] ??
+    key;
+
+  // iRacing sends the country name in English; show it in the visitor's
+  // language when we know the ISO code.
+  const countryName = (p: Profile) => {
+    const code = p.country_code?.trim();
+    if (code && /^[A-Za-z]{2}$/.test(code)) {
+      try {
+        const name = new Intl.DisplayNames([lang], { type: "region" }).of(
+          code.toUpperCase(),
+        );
+        if (name && name.toUpperCase() !== code.toUpperCase()) return name;
+      } catch {}
+    }
+    return p.club_name;
+  };
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -839,7 +869,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                           border: `1px solid ${T.border}`,
                         }}
                       >
-                        {profile.club_name}
+                        {countryName(profile)}
                       </span>
                     )}
                     {profile.member_since && (
@@ -850,7 +880,9 @@ export default function DriverProfile({ open, onClose }: Props) {
                           color: T.muted,
                         }}
                       >
-                        Since {new Date(profile.member_since).getFullYear()}
+                        {t.profileSince(
+                          new Date(profile.member_since).getFullYear(),
+                        )}
                       </span>
                     )}
                     <span
@@ -901,7 +933,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                         letterSpacing: "0.1em",
                       }}
                     >
-                      {CATEGORY_LABELS[primaryCatKey] ?? "Sports Car"}
+                      {catLabel(primaryCatKey)}
                     </div>
                   </div>
                 )}
@@ -919,26 +951,34 @@ export default function DriverProfile({ open, onClose }: Props) {
               >
                 {[
                   {
-                    label: "Total Starts",
+                    label:
+                      profile.summary.scope === "year"
+                        ? t.profileStartsYear
+                        : t.profileStarts,
                     value: profile.summary.total_starts.toLocaleString(),
                     icon: <Flag size={22} color="#E8002D" />,
                     glow: "#E8002D",
                   },
                   {
-                    label: "Wins",
+                    label: t.profileWins,
                     value: profile.summary.total_wins.toLocaleString(),
                     icon: <Trophy size={22} color="#EAB308" />,
                     glow: "#EAB308",
                   },
+                  // Only shown when iRacing gave us a real top-5 count.
+                  ...(profile.summary.total_top5 != null
+                    ? [
+                        {
+                          label: t.profileTop5,
+                          value: profile.summary.total_top5.toLocaleString(),
+                          icon: <Shield size={22} color="#22C55E" />,
+                          glow: "#22C55E",
+                        },
+                      ]
+                    : []),
                   {
-                    label: "Top 5",
-                    value: profile.summary.total_top5.toLocaleString(),
-                    icon: <Shield size={22} color="#22C55E" />,
-                    glow: "#22C55E",
-                  },
-                  {
-                    label: "Win %",
-                    value: `${profile.summary.win_pct}%`,
+                    label: t.profileWinPct,
+                    value: `${Number(profile.summary.win_pct).toLocaleString(lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`,
                     icon: <TrendingUp size={22} color="#A855F7" />,
                     glow: "#A855F7",
                   },
@@ -1048,7 +1088,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                       fontSize: 13,
                     }}
                   >
-                    No license data
+                    {t.profileNoLicenses}
                   </p>
                 )}
                 {licenses.map(([key, lic]: [string, any]) => {
@@ -1121,7 +1161,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                             letterSpacing: "0.05em",
                           }}
                         >
-                          {CATEGORY_LABELS[key] ?? key}
+                          {catLabel(key)}
                         </div>
                         <div style={{ display: "flex", gap: 24 }}>
                           <div>
@@ -1171,7 +1211,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                                 marginTop: 3,
                               }}
                             >
-                              Safety
+                              {t.profileSafety}
                             </div>
                           </div>
                         </div>
@@ -1197,7 +1237,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                       padding: "40px 0",
                     }}
                   >
-                    No recent races
+                    {t.profileNoRaces}
                   </p>
                 )}
                 {races.map((race) => {
@@ -1411,7 +1451,7 @@ export default function DriverProfile({ open, onClose }: Props) {
                                 letterSpacing: "0.08em",
                               }}
                             >
-                              Inc
+                              {t.profileIncidents}
                             </div>
                           </div>
                         )}

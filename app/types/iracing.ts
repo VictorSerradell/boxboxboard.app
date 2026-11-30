@@ -91,6 +91,8 @@ export interface SeriesSeason {
   series_id: number;
   series_name: string;
   series_short_name?: string;
+  /** True for the offline demo dataset; its series_ids are not real iRacing ids. */
+  is_demo?: boolean;
   season_year: number;
   season_quarter: number;
   active: boolean;

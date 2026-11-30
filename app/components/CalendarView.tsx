@@ -29,10 +29,16 @@ const CATEGORY_ORDER = [
 
 interface Props {
   series: SeriesSeason[];
+  /** Length of the season (12 race weeks + week 13). Rows never exceed it. */
+  seasonWeeks?: number;
   onSeriesClick: (s: SeriesSeason) => void;
 }
 
-export default function CalendarView({ series, onSeriesClick }: Props) {
+export default function CalendarView({
+  series,
+  seasonWeeks = 13,
+  onSeriesClick,
+}: Props) {
   const { theme } = useTheme();
   const { t } = useT();
   const isMobile = useIsMobile();
@@ -81,7 +87,12 @@ export default function CalendarView({ series, onSeriesClick }: Props) {
   const weekCounts = filtered.map((s) =>
     Array.isArray(s.schedules) ? s.schedules.length : 0,
   );
-  const maxWeeks = weekCounts.length > 0 ? Math.max(...weekCounts, 1) : 12;
+  // Some series report more schedule entries than the season has weeks
+  // (production showed "14 semanas" in a 13-week season), so cap it.
+  const maxWeeks = Math.min(
+    weekCounts.length > 0 ? Math.max(...weekCounts, 1) : 12,
+    seasonWeeks,
+  );
 
   // Current week for highlighting
   const currentWeek =

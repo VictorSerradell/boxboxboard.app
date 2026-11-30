@@ -71,7 +71,13 @@ function buildLogoUrl(logoFile: string): string {
   return `https://images-static.iracing.com/img/logos/series/${logoFile}`;
 }
 
-function getLogoUrl(seriesId: number, logos: Record<number, string>): string {
+function getLogoUrl(
+  series: { series_id: number; is_demo?: boolean },
+  logos: Record<number, string>,
+): string | undefined {
+  // Demo series have invented ids; a real logo would belong to another series.
+  if (series.is_demo) return undefined;
+  const seriesId = series.series_id;
   // Use assets API result if available (correct filename)
   if (logos[seriesId]) return logos[seriesId];
   // Fallback: try standard pattern — onError will hide if 404
@@ -911,7 +917,7 @@ export default function HomePage() {
                       letterSpacing: "0.06em",
                     }}
                   >
-                    Week {week + 1} of {maxWeeks}
+                    {t.weekOf(week + 1, maxWeeks)}
                   </span>
                 );
               })()}
@@ -1060,7 +1066,11 @@ export default function HomePage() {
 
         {/* Calendar view */}
         {viewMode === "calendar" && !loading && (
-          <CalendarView series={series} onSeriesClick={(s) => openSeries(s)} />
+          <CalendarView
+            series={series}
+            seasonWeeks={currentSeason?.max_weeks ?? 13}
+            onSeriesClick={(s) => openSeries(s)}
+          />
         )}
 
         {/* Grid view */}
@@ -1163,7 +1173,7 @@ export default function HomePage() {
                 <SeriesCard
                   key={s.season_id}
                   series={s}
-                  logoUrl={getLogoUrl(s.series_id, seriesLogos)}
+                  logoUrl={getLogoUrl(s, seriesLogos)}
                   isFavorite={favorites.includes(s.series_id)}
                   isComparing={comparingSeries.some(
                     (x) => x.series_id === s.series_id,
@@ -1416,7 +1426,7 @@ export default function HomePage() {
         series={selectedSeries}
         logoUrl={
           selectedSeries
-            ? getLogoUrl(selectedSeries.series_id, seriesLogos)
+            ? getLogoUrl(selectedSeries, seriesLogos)
             : undefined
         }
         isFavorite={

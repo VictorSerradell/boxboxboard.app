@@ -381,6 +381,9 @@ export default function DriverProfile({ open, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searching, setSearching] = useState(false);
+  // Query whose results are currently shown, so "no results" only appears
+  // once the search for what is typed has actually come back.
+  const [searchedQuery, setSearchedQuery] = useState("");
   const searchTimeout = useRef<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -415,6 +418,7 @@ export default function DriverProfile({ open, onClose }: Props) {
       setRaces([]);
       setQuery("");
       setResults([]);
+      setSearchedQuery("");
     }
   }, [open]);
 
@@ -423,6 +427,7 @@ export default function DriverProfile({ open, onClose }: Props) {
     clearTimeout(searchTimeout.current);
     if (val.length < 2) {
       setResults([]);
+      setSearchedQuery("");
       return;
     }
     searchTimeout.current = setTimeout(async () => {
@@ -434,6 +439,7 @@ export default function DriverProfile({ open, onClose }: Props) {
         );
         const data = await res.json();
         setResults(data.drivers ?? []);
+        setSearchedQuery(val);
       } catch {
       } finally {
         setSearching(false);
@@ -1433,9 +1439,9 @@ export default function DriverProfile({ open, onClose }: Props) {
         background: "rgba(0,0,0,0.8)",
         backdropFilter: "blur(24px)",
         display: "flex",
-        alignItems: "center",
+        alignItems: "flex-start",
         justifyContent: "center",
-        padding: 16,
+        padding: "max(16px, 10vh) 16px 16px",
       }}
     >
       <style>{`
@@ -1574,8 +1580,18 @@ export default function DriverProfile({ open, onClose }: Props) {
             )}
           </div>
         </div>
+        {/* Fixed-height results area: the modal keeps the same size while typing */}
+        <div
+          style={{
+            height: "min(380px, calc(100dvh - 10vh - 200px))",
+            minHeight: 200,
+            overflowY: "auto",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
         {results.length > 0 && (
-          <div style={{ maxHeight: 440, overflowY: "auto" }}>
+          <div>
             {results.map((r, i) => (
               <button
                 key={r.cust_id}
@@ -1659,7 +1675,7 @@ export default function DriverProfile({ open, onClose }: Props) {
           </div>
         )}
         {results.length === 0 && query.length < 2 && (
-          <div style={{ padding: "52px 28px", textAlign: "center" }}>
+          <div style={{ margin: "auto", padding: "24px 28px", textAlign: "center" }}>
             <div
               style={{
                 width: 64,
@@ -1703,19 +1719,24 @@ export default function DriverProfile({ open, onClose }: Props) {
             </p>
           </div>
         )}
-        {results.length === 0 && query.length >= 2 && !searching && (
+        {results.length === 0 && query.length >= 2 && (
           <div
+            role="status"
             style={{
-              padding: "36px 28px",
+              margin: "auto",
+              padding: "24px 28px",
               textAlign: "center",
-              color: isDark ? "#666677" : "#999AAA",
-              fontFamily: "var(--font-display)",
-              fontSize: 13,
+              color: "var(--text-muted)",
+              fontFamily: "var(--font-body)",
+              fontSize: 14,
             }}
           >
-            No drivers found for "{query}"
+            {!searching && searchedQuery === query
+              ? t.noDriversFound(query)
+              : t.searchingDrivers}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

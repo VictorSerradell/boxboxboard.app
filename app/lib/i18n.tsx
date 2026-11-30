@@ -97,6 +97,8 @@ export interface Translations {
   searchDriverPlaceholder: string;
   searchDriverHint: string;
   searchDriverDesc: string;
+  noDriversFound: (q: string) => string;
+  searchingDrivers: string;
   licenseStats: string;
   recentRaces: string;
   notAffiliated: string;
@@ -267,6 +269,8 @@ const translations: Record<Lang, Translations> = {
     driverSearch: "Driver Search",
     searchDriverPlaceholder: "Search by driver name...",
     searchDriverHint: "Search any iRacing driver",
+    noDriversFound: (q: string) => `No drivers found for "${q}"`,
+    searchingDrivers: "Searching…",
     searchDriverDesc:
       "Type a driver name to see their iRating, Safety Rating and recent races",
     licenseStats: "Licenses & Stats",
@@ -509,6 +513,8 @@ const translations: Record<Lang, Translations> = {
     driverSearch: "Buscar Piloto",
     searchDriverPlaceholder: "Buscar por nombre de piloto...",
     searchDriverHint: "Busca cualquier piloto de iRacing",
+    noDriversFound: (q: string) => `No hay pilotos que coincidan con "${q}"`,
+    searchingDrivers: "Buscando…",
     searchDriverDesc:
       "Escribe un nombre para ver su iRating, Safety Rating y últimas carreras",
     licenseStats: "Licencias y Stats",

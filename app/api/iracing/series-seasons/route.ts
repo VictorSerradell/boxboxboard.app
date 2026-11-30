@@ -1,9 +1,8 @@
 // /app/api/iracing/series-seasons/route.ts
 
 import { NextRequest, NextResponse } from "next/server";
-import { getValidToken } from "../../../lib/iracing-token";
 import { getDemoSeries } from "../../../lib/iracing-client";
-import { fetchSeriesSeasonsFromAPI } from "../../../lib/iracing-seasons-api";
+import { getSeriesSeasonsForRequest } from "../../../lib/iracing-seasons-api";
 import { getSeasonByRule } from "../../../lib/iracing-season";
 
 export const dynamic = "force-dynamic";
@@ -14,24 +13,26 @@ export async function GET(request: NextRequest) {
   const year = Number(qs.get("season_year") ?? fallback.season_year);
   const quarter = Number(qs.get("season_quarter") ?? fallback.season_quarter);
 
-  // Try with auth token first
-  const { token, setCookieHeader } = await getValidToken(request);
-  if (token) {
-    const series = await fetchSeriesSeasonsFromAPI(token);
-    if (series) {
-      console.log(`[series-seasons] fetched ${series.length} series`);
-      logDebug(series);
-      const headers: Record<string, string> = {
-        "Cache-Control": "private, max-age=900",
-      };
-      if (setCookieHeader) headers["Set-Cookie"] = setCookieHeader;
-      return NextResponse.json(series, { headers });
-    }
+  // Real data when the member has a session (refreshing an expired token once)
+  const { data: series, cookies } = await getSeriesSeasonsForRequest(request);
+  if (series) {
+    console.log(`[series-seasons] fetched ${series.length} series`);
+    logDebug(series);
+    const res = NextResponse.json(series, {
+      headers: { "Cache-Control": "private, max-age=900" },
+    });
+    cookies.forEach((c) => res.headers.append("Set-Cookie", c));
+    return res;
   }
 
-  // Fallback: demo series (shown when token expired/unavailable — user needs to re-login)
-  console.log("[series-seasons] fallback to demo series (token unavailable)");
-  return NextResponse.json(getDemoSeries(year, quarter));
+  // Fallback: demo series (no session, or iRacing unavailable). Never cache
+  // it, so the real list shows as soon as the session works again.
+  console.log("[series-seasons] fallback to demo series");
+  const res = NextResponse.json(getDemoSeries(year, quarter), {
+    headers: { "Cache-Control": "no-store" },
+  });
+  cookies.forEach((c) => res.headers.append("Set-Cookie", c));
+  return res;
 }
 
 function logDebug(series: any[]) {

@@ -87,6 +87,50 @@ function shortLicense(name: string) {
   return (name ?? "?").replace("Class ", "").replace("Rookie", "R");
 }
 
+// English country name → ISO 3166 code, built once from Intl so any
+// country iRacing lists can be shown in the visitor's language.
+let englishRegionIndex: Map<string, string> | null = null;
+function regionCodeFromEnglish(name?: string | null): string | null {
+  const key = name?.trim().toLowerCase();
+  if (!key) return null;
+  if (!englishRegionIndex) {
+    englishRegionIndex = new Map();
+    try {
+      const en = new Intl.DisplayNames(["en"], { type: "region" });
+      const A = 65;
+      for (let i = 0; i < 26; i++)
+        for (let j = 0; j < 26; j++) {
+          const code = String.fromCharCode(A + i, A + j);
+          let n: string | undefined;
+          try {
+            n = en.of(code);
+          } catch {
+            continue;
+          }
+          if (n && n !== code) englishRegionIndex.set(n.toLowerCase(), code);
+        }
+      // iRacing spellings that differ from the standard English names
+      const extra: Record<string, string> = {
+        usa: "US",
+        "united states of america": "US",
+        uk: "GB",
+        "great britain": "GB",
+        england: "GB",
+        scotland: "GB",
+        wales: "GB",
+        "northern ireland": "GB",
+        "czech republic": "CZ",
+        "korea, republic of": "KR",
+        "south korea": "KR",
+        russia: "RU",
+        "russian federation": "RU",
+      };
+      for (const [k, v] of Object.entries(extra)) englishRegionIndex.set(k, v);
+    } catch {}
+  }
+  return englishRegionIndex.get(key) ?? null;
+}
+
 // ── HELMET LIVERIES ──
 // iRacing's API only gives a helmet's three colours and a pattern number, not
 // the painted design. Each pattern number maps to one of these layouts so
@@ -485,15 +529,16 @@ export default function DriverProfile({ open, onClose }: Props) {
     key;
 
   // iRacing sends the country name in English; show it in the visitor's
-  // language when we know the ISO code.
+  // language. Use the ISO code when iRacing gives a 2-letter one, otherwise
+  // find the code from the English name (e.g. "Spain" → ES → "España").
   const countryName = (p: Profile) => {
-    const code = p.country_code?.trim();
-    if (code && /^[A-Za-z]{2}$/.test(code)) {
+    const raw = p.country_code?.trim().toUpperCase();
+    const code =
+      raw && /^[A-Z]{2}$/.test(raw) ? raw : regionCodeFromEnglish(p.club_name);
+    if (code) {
       try {
-        const name = new Intl.DisplayNames([lang], { type: "region" }).of(
-          code.toUpperCase(),
-        );
-        if (name && name.toUpperCase() !== code.toUpperCase()) return name;
+        const name = new Intl.DisplayNames([lang], { type: "region" }).of(code);
+        if (name && name.toUpperCase() !== code) return name;
       } catch {}
     }
     return p.club_name;

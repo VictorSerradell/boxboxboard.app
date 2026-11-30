@@ -657,11 +657,9 @@ function SeriesCard({
               fontSize: 11,
               fontWeight: 700,
               fontFamily: "var(--font-display)",
-              background: series.fixed_setup
-                ? "rgba(232,0,45,0.10)"
-                : "rgba(34,197,94,0.14)",
-              border: `1px solid ${series.fixed_setup ? "rgba(232,0,45,0.35)" : "rgba(34,197,94,0.35)"}`,
-              color: series.fixed_setup ? "#E8002D" : "#22C55E",
+              background: "var(--badge-bg)",
+              border: "1px solid var(--badge-border)",
+              color: "var(--text-secondary)",
             }}
           >
             <Wrench size={9} strokeWidth={2.5} />{" "}
@@ -678,9 +676,9 @@ function SeriesCard({
                 fontSize: 11,
                 fontWeight: 700,
                 fontFamily: "var(--font-display)",
-                background: "rgba(234,179,8,0.14)",
-                border: "1px solid rgba(234,179,8,0.38)",
-                color: "#EAB308",
+                background: "var(--badge-bg)",
+                border: "1px solid var(--badge-border)",
+                color: "var(--text-secondary)",
               }}
             >
               <Trophy size={9} strokeWidth={2.5} /> {t.official}

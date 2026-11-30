@@ -1,5 +1,5 @@
 "use client";
-import { CATEGORY_STYLES, displaySeriesName } from "../lib/tokens";
+import { CATEGORY_STYLES, displaySeriesName, CATEGORY_ACCENT } from "../lib/tokens";
 import { useT } from "../lib/i18n";
 import { useIsMobile } from "../lib/useBreakpoint";
 // /app/components/CalendarView.tsx
@@ -10,13 +10,6 @@ import type { SeriesSeason } from "../types/iracing";
 import { getCurrentRaceWeek } from "../lib/season-week";
 import { useTheme } from "../lib/theme";
 
-const CATEGORY_ACCENT: Record<string, string> = {
-  "Sports Car": "#3B9EFF",
-  "Formula Car": "#A855F7",
-  Oval: "#F97316",
-  "Dirt Oval": "#EAB308",
-  "Dirt Road": "#22C55E",
-};
 
 const CATEGORY_ORDER = [
   "Sports Car",

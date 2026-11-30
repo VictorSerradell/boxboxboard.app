@@ -1,7 +1,7 @@
 "use client";
 // /app/components/ScheduleView.tsx
 
-import { displaySeriesName } from "../lib/tokens";
+import { displaySeriesName, CATEGORY_ACCENT, LICENSE_CONFIG } from "../lib/tokens";
 import { useState } from "react";
 import {
   CalendarClock,
@@ -30,22 +30,7 @@ import {
   buildEvents,
   googleCalendarUrl,
 } from "../lib/export-calendar";
-const CATEGORY_ACCENT: Record<string, string> = {
-  "Sports Car": "#3B9EFF",
-  "Formula Car": "#A855F7",
-  Oval: "#F97316",
-  "Dirt Oval": "#EAB308",
-  "Dirt Road": "#22C55E",
-};
 
-const LICENSE_CONFIG = {
-  0: { label: "Rookie", color: "#FF4444" },
-  1: { label: "D", color: "#F97316" },
-  2: { label: "C", color: "#EAB308" },
-  3: { label: "B", color: "#22C55E" },
-  4: { label: "A", color: "#E8002D" },
-  5: { label: "PRO", color: "#A855F7" },
-} as const;
 
 function getSessionDuration(series: SeriesSeason): string {
   const td = series.race_time_descriptors;
@@ -502,7 +487,7 @@ export default function ScheduleView({
                   <Clock size={11} /> {duration}
                 </span>
                 {s.official && (
-                  <span title={t.official} style={{ display: "inline-flex", color: "#EAB308" }}>
+                  <span title={t.official} style={{ display: "inline-flex", color: T.textMuted }}>
                     <Trophy size={12} />
                   </span>
                 )}

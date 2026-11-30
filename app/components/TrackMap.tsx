@@ -2,6 +2,7 @@
 // /app/components/TrackMap.tsx
 // Interactive world map of iRacing circuits using Leaflet + CARTO
 
+import { CATEGORY_ACCENT } from "../lib/tokens";
 import { useEffect, useRef, useState } from "react";
 import type { SeriesSeason } from "../types/iracing";
 import { useTheme } from "../lib/theme";
@@ -27,13 +28,6 @@ interface TrackPin {
   categories: string[];
 }
 
-const CATEGORY_COLORS: Record<string, string> = {
-  "Sports Car": "#3B9EFF",
-  "Formula Car": "#A855F7",
-  Oval: "#F97316",
-  "Dirt Oval": "#EAB308",
-  "Dirt Road": "#22C55E",
-};
 
 function buildTrackPins(
   series: SeriesSeason[],
@@ -112,7 +106,7 @@ export default function TrackMap({
   const filtered = categoryFilter
     ? pins.filter((p) => p.categories.includes(categoryFilter))
     : pins;
-  const categories = Object.keys(CATEGORY_COLORS).filter((cat) =>
+  const categories = Object.keys(CATEGORY_ACCENT).filter((cat) =>
     pins.some((p) => p.categories.includes(cat)),
   );
 
@@ -165,7 +159,7 @@ export default function TrackMap({
       // Add pins
       filtered.forEach((pin) => {
         const primaryCat = pin.categories[0] ?? "Sports Car";
-        const color = CATEGORY_COLORS[primaryCat] ?? "#3B9EFF";
+        const color = CATEGORY_ACCENT[primaryCat] ?? "#3B9EFF";
 
         // Tamaños ligeramente más compactos para evitar saturación
         const size = pin.isActiveThisWeek ? 20 : 12;
@@ -334,7 +328,7 @@ export default function TrackMap({
           {t.filterAll(pins.length)}
         </button>
         {categories.map((cat) => {
-          const color = CATEGORY_COLORS[cat] ?? "#3B9EFF";
+          const color = CATEGORY_ACCENT[cat] ?? "#3B9EFF";
           const active = categoryFilter === cat;
           const count = pins.filter((p) => p.categories.includes(cat)).length;
           return (
@@ -542,8 +536,8 @@ export default function TrackMap({
                       fontSize: 10,
                       fontWeight: 700,
                       fontFamily: "var(--font-display)",
-                      background: (CATEGORY_COLORS[cat] ?? "#3B9EFF") + "18",
-                      color: CATEGORY_COLORS[cat] ?? "#3B9EFF",
+                      background: (CATEGORY_ACCENT[cat] ?? "#3B9EFF") + "18",
+                      color: CATEGORY_ACCENT[cat] ?? "#3B9EFF",
                     }}
                   >
                     {cat}
@@ -557,7 +551,7 @@ export default function TrackMap({
               style={{ padding: "10px 0", maxHeight: 240, overflowY: "auto" }}
             >
               {selectedPin.series.map((s) => {
-                const color = CATEGORY_COLORS[s.category ?? ""] ?? "#3B9EFF";
+                const color = CATEGORY_ACCENT[s.category ?? ""] ?? "#3B9EFF";
                 const currentWeek = getCurrentRaceWeek(
                   s.season_year,
                   s.season_quarter,

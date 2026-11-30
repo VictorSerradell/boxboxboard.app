@@ -48,6 +48,16 @@ export const CATEGORY_STYLES: Record<
   },
 };
 
+/** Category → accent colour. Single source for every view. */
+export const CATEGORY_ACCENT: Record<string, string> = Object.fromEntries(
+  Object.entries(CATEGORY_STYLES).map(([k, v]) => [k, v.accent]),
+);
+
+/**
+ * Licence colours follow iRacing's own (R red, D orange, C yellow, B green,
+ * A blue, Pro purple) and are always shown as a pill with the letter, so the
+ * meaning never depends on colour alone.
+ */
 export const LICENSE_CONFIG = {
   0: { label: "Rookie", color: "#FF4444" },
   1: { label: "D", color: "#F97316" },

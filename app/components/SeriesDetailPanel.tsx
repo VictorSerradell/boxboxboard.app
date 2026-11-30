@@ -1,5 +1,5 @@
 'use client';
-import { displaySeriesName } from "../lib/tokens";
+import { displaySeriesName, CATEGORY_ACCENT, LICENSE_CONFIG } from "../lib/tokens";
 import { useT } from '../lib/i18n';
 import { useIsMobile } from '../lib/useBreakpoint';
 // /app/components/SeriesDetailPanel.tsx
@@ -64,23 +64,7 @@ const DEMO_STATS: Record<number, { avg_sof: number; avg_drivers: number; splits:
   312: { avg_sof: 2900, avg_drivers: 32, splits: 2 },
 };
 
-const CATEGORY_ACCENT: Record<string, string> = {
-  'Sports Car':  '#3B9EFF',
-  'Formula Car': '#A855F7',
-  'Oval':        '#F97316',
-  'Dirt Oval':   '#EAB308',
-  'Dirt Road':   '#22C55E',
-  'Endurance':   '#E879F9',
-};
 
-const LICENSE_CONFIG = {
-  0: { label: 'Rookie', color: '#FF4444' },
-  1: { label: 'D',      color: '#F97316' },
-  2: { label: 'C',      color: '#EAB308' },
-  3: { label: 'B',      color: '#22C55E' },
-  4: { label: 'A',      color: '#E8002D' },
-  5: { label: 'PRO',    color: '#A855F7' },
-} as const;
 
 function getSessionDuration(series: SeriesSeason): string {
   const td = series.race_time_descriptors;
@@ -433,11 +417,9 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                       fontSize: 12,
                       fontWeight: 700,
                       fontFamily: "var(--font-display)",
-                      background: series.fixed_setup
-                        ? "rgba(232,0,45,0.10)"
-                        : "rgba(34,197,94,0.14)",
-                      border: `1px solid ${series.fixed_setup ? "rgba(232,0,45,0.35)" : "rgba(34,197,94,0.35)"}`,
-                      color: series.fixed_setup ? "#E8002D" : "#22C55E",
+                      background: "var(--badge-bg)",
+                      border: "1px solid var(--badge-border)",
+                      color: "var(--text-secondary)",
                     }}
                   >
                     <Wrench size={10} /> {series.fixed_setup ? t.fixed : t.open}
@@ -453,9 +435,9 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                         fontSize: 12,
                         fontWeight: 700,
                         fontFamily: "var(--font-display)",
-                        background: "rgba(232,121,249,0.14)",
-                        border: "1px solid rgba(232,121,249,0.38)",
-                        color: "#E879F9",
+                        background: "var(--badge-bg)",
+                        border: "1px solid var(--badge-border)",
+                        color: "var(--text-secondary)",
                       }}
                     >
                       👥 {t.teamDriving}
@@ -472,9 +454,9 @@ export default function SeriesDetailPanel({ series, logoUrl, isFavorite, onClose
                         fontSize: 12,
                         fontWeight: 700,
                         fontFamily: "var(--font-display)",
-                        background: "rgba(234,179,8,0.14)",
-                        border: "1px solid rgba(234,179,8,0.38)",
-                        color: "#EAB308",
+                        background: "var(--badge-bg)",
+                        border: "1px solid var(--badge-border)",
+                        color: "var(--text-secondary)",
                       }}
                     >
                       <Trophy size={10} /> {t.official}

@@ -1,0 +1,49 @@
+name: BoxBoxBoard Twitter Bot
+
+on:
+  schedule:
+    # Tuesday 14:00 UTC (week change day)
+    - cron: "0 14 * * 2"
+    # Friday 16:00 UTC (weekend racing highlight)
+    - cron: "0 16 * * 5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print the tweet, do not post it"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: twitter-bot
+  cancel-in-progress: false
+
+jobs:
+  tweet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # Only the bot's dependency, outside the project, so the whole
+      # Next.js app does not need to be installed.
+      - name: Install bot dependency
+        run: npm install --prefix "$RUNNER_TEMP/bot" --no-save --no-audit --no-fund twitter-api-v2@1.31.0
+
+      - name: Run bot
+        env:
+          NODE_PATH: ${{ runner.temp }}/bot/node_modules
+          TWITTER_API_KEY: ${{ secrets.TWITTER_API_KEY }}
+          TWITTER_API_SECRET: ${{ secrets.TWITTER_API_SECRET }}
+          TWITTER_ACCESS_TOKEN: ${{ secrets.TWITTER_ACCESS_TOKEN }}
+          TWITTER_ACCESS_TOKEN_SECRET: ${{ secrets.TWITTER_ACCESS_TOKEN_SECRET }}
+          BBB_API_URL: https://www.boxboxboard.app
+          # Scheduled runs post; manual runs post only when dry_run is unticked.
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+        run: node scripts/twitter-bot.js

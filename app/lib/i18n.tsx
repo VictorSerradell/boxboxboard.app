@@ -77,6 +77,7 @@ export interface Translations {
   allContentOwned: string;
   seriesLabel: string;
   weeksLabel: string;
+  weekOf: (week: number, total: number) => string;
   comparing: string;
   clearAll: string;
   addToCompare: string;
@@ -239,6 +240,7 @@ const translations: Record<Lang, Translations> = {
     allContentOwned: "All content owned",
     seriesLabel: "series",
     weeksLabel: "weeks",
+    weekOf: (week: number, total: number) => `Week ${week} of ${total}`,
     comparing: "Comparing",
     clearAll: "Clear all",
     addToCompare: "Add to compare",
@@ -472,6 +474,7 @@ const translations: Record<Lang, Translations> = {
     allContentOwned: "Todo el contenido comprado",
     seriesLabel: "series",
     weeksLabel: "semanas",
+    weekOf: (week: number, total: number) => `Semana ${week} de ${total}`,
     comparing: "Comparando",
     clearAll: "Limpiar todo",
     addToCompare: "Añadir a comparar",

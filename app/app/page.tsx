@@ -917,7 +917,7 @@ export default function HomePage() {
                       letterSpacing: "0.06em",
                     }}
                   >
-                    Week {week + 1} of {maxWeeks}
+                    {t.weekOf(week + 1, maxWeeks)}
                   </span>
                 );
               })()}
@@ -1066,7 +1066,11 @@ export default function HomePage() {
 
         {/* Calendar view */}
         {viewMode === "calendar" && !loading && (
-          <CalendarView series={series} onSeriesClick={(s) => openSeries(s)} />
+          <CalendarView
+            series={series}
+            seasonWeeks={currentSeason?.max_weeks ?? 13}
+            onSeriesClick={(s) => openSeries(s)}
+          />
         )}
 
         {/* Grid view */}

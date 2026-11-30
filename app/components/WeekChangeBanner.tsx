@@ -8,6 +8,7 @@ import type { SeriesSeason } from "../types/iracing";
 import { getCurrentRaceWeek } from "../lib/season-week";
 import { useTheme } from "../lib/theme";
 import { useT } from "../lib/i18n";
+import { displaySeriesName } from "../lib/tokens";
 
 const CATEGORY_ACCENT: Record<string, string> = {
   "Sports Car": "#3B9EFF",
@@ -254,7 +255,7 @@ export default function WeekChangeBanner({
                           textOverflow: "ellipsis",
                         }}
                       >
-                        {s.series_name}
+                        {displaySeriesName(s.series_name)}
                       </p>
                       <p
                         style={{
@@ -340,7 +341,7 @@ export default function WeekChangeBanner({
                           textOverflow: "ellipsis",
                         }}
                       >
-                        {s.series_name}
+                        {displaySeriesName(s.series_name)}
                       </p>
                       <p
                         style={{

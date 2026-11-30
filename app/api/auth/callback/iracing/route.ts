@@ -7,6 +7,7 @@
 // ─────────────────────────────────────────────────────────────────
 
 import { NextRequest, NextResponse } from "next/server";
+import { CUST_ID_COOKIE, signCustId } from "../../../../lib/session";
 import { createHash } from "crypto";
 
 const OAUTH_TOKEN_URL = "https://oauth.iracing.com/oauth2/token";
@@ -158,8 +159,9 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  if (custId) {
-    response.cookies.set("iracing_cust_id", String(custId), {
+  const signedCustId = custId ? signCustId(custId) : null;
+  if (signedCustId) {
+    response.cookies.set(CUST_ID_COOKIE, signedCustId, {
       ...secureCookie,
       maxAge: refresh_token_expires_in ?? 3600,
     });

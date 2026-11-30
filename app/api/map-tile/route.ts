@@ -3,20 +3,30 @@ import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const z = searchParams.get("z");
-  const x = searchParams.get("x");
-  const y = searchParams.get("y");
-  const theme = searchParams.get("theme") || "dark";
+  const z = Number(searchParams.get("z"));
+  const x = Number(searchParams.get("x"));
+  const y = Number(searchParams.get("y"));
+  const theme = searchParams.get("theme") === "light" ? "light" : "dark";
 
-  // Lee la API key declarada en tu .env.local
-  const apiKey =
-    process.env.CARTO_API_KEY || "cb1_53g5_1_e5f00bad379ef5811626e76a";
+  // Only whole tile coordinates inside the zoom level's grid reach CARTO.
+  const max = 2 ** z;
+  const valid =
+    Number.isInteger(z) && z >= 0 && z <= 20 &&
+    Number.isInteger(x) && x >= 0 && x < max &&
+    Number.isInteger(y) && y >= 0 && y < max;
+  if (!valid) {
+    return NextResponse.json({ error: "Invalid tile" }, { status: 400 });
+  }
 
   // Identificador de capa de CARTO Basemaps
   const mapStyle = theme === "dark" ? "dark_all" : "light_all";
 
-  // URL exacta según la estructura documentada por CARTO Basemaps
-  const cartoUrl = `https://basemaps.cartocdn.com/rastertiles/${mapStyle}/${z}/${x}/${y}.png?key=${apiKey}`;
+  // Con CARTO_API_KEY (variable de entorno, nunca en el código) se usa el
+  // endpoint con clave; sin ella, los tiles públicos de CARTO.
+  const apiKey = process.env.CARTO_API_KEY;
+  const cartoUrl = apiKey
+    ? `https://basemaps.cartocdn.com/rastertiles/${mapStyle}/${z}/${x}/${y}.png?key=${encodeURIComponent(apiKey)}`
+    : `https://a.basemaps.cartocdn.com/${mapStyle}/${z}/${x}/${y}.png`;
 
   try {
     const response = await fetch(cartoUrl, {

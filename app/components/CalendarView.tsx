@@ -1,12 +1,11 @@
 "use client";
-import { displaySeriesName } from "../lib/tokens";
+import { CATEGORY_STYLES, displaySeriesName } from "../lib/tokens";
 import { useT } from "../lib/i18n";
 import { useIsMobile } from "../lib/useBreakpoint";
 // /app/components/CalendarView.tsx
 // Vista de calendario global — filas = semanas, columnas = series
 
-import { useState } from "react";
-import { Flag } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { SeriesSeason } from "../types/iracing";
 import { getCurrentRaceWeek } from "../lib/season-week";
 import { useTheme } from "../lib/theme";
@@ -43,7 +42,6 @@ export default function CalendarView({
   const { t } = useT();
   const isMobile = useIsMobile();
   const isDark = theme === "dark";
-  const [hoveredCol, setHoveredCol] = useState<number | null>(null);
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
@@ -69,6 +67,8 @@ export default function CalendarView({
     chipBorder: isDark ? "rgba(255,255,255,0.10)" : "#CBD5E1",
     chipColor: isDark ? "#CBD5E1" : "#334155",
     stickyBg: isDark ? "#0D0D12" : "#FFFFFF",
+    rowHoverSolid: isDark ? "#16161D" : "#F1F5F9",
+    activeHeaderBg: isDark ? "#0F1D14" : "#ECFDF3",
   };
 
   // Sort series by category order, then by name
@@ -99,6 +99,16 @@ export default function CalendarView({
     filtered.length > 0
       ? getCurrentRaceWeek(filtered[0].season_year, filtered[0].season_quarter)
       : null;
+
+  const SERIES_COL = isMobile ? 150 : 240;
+  const WEEK_COL = isMobile ? 110 : 128;
+
+  // Keep the current week in view: scroll so it is the second visible column.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (currentWeek === null || !scrollRef.current) return;
+    scrollRef.current.scrollLeft = Math.max(0, (currentWeek - 1) * WEEK_COL);
+  }, [currentWeek, WEEK_COL, filtered.length]);
 
   // Category filter chips
   const categories = CATEGORY_ORDER.filter((cat) =>
@@ -175,7 +185,7 @@ export default function CalendarView({
                   opacity: active ? 1 : 0.5,
                 }}
               />
-              {cat} ({count})
+              {CATEGORY_STYLES[cat]?.label ?? cat} ({count})
             </button>
           );
         })}
@@ -191,11 +201,12 @@ export default function CalendarView({
         </span>
       </div>
 
-      {/* Table wrapper */}
+      {/* Table: one row per series, one column per week. With ~150 series
+          the list grows downwards (natural scroll) instead of sideways. */}
       <div
+        ref={scrollRef}
         style={{
-          overflowX: "auto",
-          overflowY: "auto",
+          overflow: "auto",
           maxHeight: isMobile ? "calc(100vh - 200px)" : "calc(100vh - 260px)",
           borderRadius: 14,
           border: `1px solid ${T.borderStrong}`,
@@ -204,24 +215,23 @@ export default function CalendarView({
       >
         <table
           style={{
-            borderCollapse: "collapse",
+            borderCollapse: "separate",
+            borderSpacing: 0,
             width: "100%",
             tableLayout: "fixed",
-            minWidth: filtered.length * (isMobile ? 120 : 180) + 60,
+            minWidth: SERIES_COL + maxWeeks * WEEK_COL,
           }}
         >
-          {/* Column widths */}
           <colgroup>
-            <col style={{ width: isMobile ? 40 : 56 }} />
-            {filtered.map((s) => (
-              <col key={s.series_id} style={{ width: isMobile ? 120 : 180 }} />
+            <col style={{ width: SERIES_COL }} />
+            {Array.from({ length: maxWeeks }).map((_, wi) => (
+              <col key={wi} style={{ width: WEEK_COL }} />
             ))}
           </colgroup>
 
-          {/* Header row — series names */}
+          {/* Header row — weeks */}
           <thead>
             <tr>
-              {/* Corner cell */}
               <th
                 style={{
                   position: "sticky",
@@ -231,160 +241,48 @@ export default function CalendarView({
                   background: T.headerBg,
                   borderRight: `1px solid ${T.borderStrong}`,
                   borderBottom: `2px solid ${T.borderStrong}`,
-                  padding: "10px 8px",
-                  textAlign: "center",
+                  padding: "10px 12px",
+                  textAlign: "left",
                 }}
               >
                 <span
                   style={{
                     fontFamily: "var(--font-display)",
-                    fontSize: 9,
+                    fontSize: 10,
                     color: T.weekLabel,
                     textTransform: "uppercase",
                     letterSpacing: "0.1em",
                   }}
                 >
-                  {t.calendarWeek}
+                  {t.colSeries}
                 </span>
               </th>
-
-              {filtered.map((s, si) => {
-                const accent = CATEGORY_ACCENT[s.category ?? ""] ?? "#3B9EFF";
-                const isHovered = hoveredCol === si;
+              {Array.from({ length: maxWeeks }).map((_, wi) => {
+                const isActiveWeek = currentWeek === wi;
                 return (
                   <th
-                    key={s.series_id}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Open series ${s.series_name}`}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        onSeriesClick(s);
-                      }
-                    }}
-                    onMouseEnter={() => setHoveredCol(si)}
-                    onMouseLeave={() => setHoveredCol(null)}
-                    onClick={() => onSeriesClick(s)}
+                    key={wi}
+                    data-week={wi}
                     style={{
                       position: "sticky",
                       top: 0,
                       zIndex: 20,
-                      background: isHovered ? `${accent}12` : T.headerBg,
+                      background: isActiveWeek ? T.activeHeaderBg : T.headerBg,
                       borderRight: `1px solid ${T.border}`,
-                      borderBottom: `2px solid ${isHovered ? accent + "60" : T.borderStrong}`,
-                      padding: "10px 10px 8px",
-                      cursor: "pointer",
-                      transition: "background 0.15s, border-color 0.15s",
-                      verticalAlign: "bottom",
+                      borderBottom: `2px solid ${isActiveWeek ? "#22C55E" : T.borderStrong}`,
+                      padding: "10px 6px",
+                      textAlign: "center",
                     }}
                   >
-                    {/* Accent top bar */}
-                    <div
+                    <span
                       style={{
-                        position: "absolute",
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        height: 2,
-                        background: isHovered ? accent : "transparent",
-                        transition: "background 0.15s",
-                      }}
-                    />
-                    <div
-                      style={{
-                        display: "flex",
+                        display: "inline-flex",
                         alignItems: "center",
                         gap: 5,
-                        marginBottom: 5,
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: 5,
-                          height: 5,
-                          borderRadius: "50%",
-                          background: accent,
-                          flexShrink: 0,
-                        }}
-                      />
-                      <span
-                        style={{
-                          fontFamily: "var(--font-display)",
-                          fontSize: 9,
-                          color: accent,
-                          textTransform: "uppercase",
-                          letterSpacing: "0.1em",
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
-                      >
-                        {s.category ?? t.catRoad}
-                      </span>
-                    </div>
-                    <p
-                      style={{
-                        fontFamily: "var(--font-body)",
-                        fontWeight: 800,
+                        fontFamily: "var(--font-display)",
                         fontSize: 11,
-                        color: T.text,
-                        margin: 0,
-                        lineHeight: 1.3,
-                        display: "-webkit-box",
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden",
-                      }}
-                    >
-                      {displaySeriesName(s.series_name)}
-                    </p>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-
-          {/* Week rows */}
-          <tbody>
-            {Array.from({ length: maxWeeks }).map((_, wi) => {
-              const isActiveWeek = currentWeek === wi;
-              const isHoveredRow = hoveredRow === wi;
-              return (
-                <tr
-                  key={wi}
-                  onMouseEnter={() => setHoveredRow(wi)}
-                  onMouseLeave={() => setHoveredRow(null)}
-                  style={{
-                    background: isActiveWeek
-                      ? "rgba(34,197,94,0.04)"
-                      : wi % 2 === 0
-                        ? T.rowBg
-                        : T.rowBgAlt,
-                  }}
-                >
-                  {/* Week label — sticky left */}
-                  <td
-                    style={{
-                      position: "sticky",
-                      left: 0,
-                      zIndex: 10,
-                      background: isActiveWeek
-                        ? "rgba(34,197,94,0.08)"
-                        : T.stickyBg,
-                      borderRight: `1px solid ${T.borderStrong}`,
-                      borderBottom: `1px solid ${T.border}`,
-                      padding: "8px 6px",
-                      textAlign: "center",
-                      verticalAlign: "middle",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: 3,
+                        fontWeight: 700,
+                        color: isActiveWeek ? "#22C55E" : T.weekLabel,
                       }}
                     >
                       {isActiveWeek && (
@@ -394,103 +292,152 @@ export default function CalendarView({
                             height: 6,
                             borderRadius: "50%",
                             background: "#22C55E",
-                            boxShadow: "0 0 6px #22C55E",
                           }}
                         />
                       )}
-                      <span
-                        style={{
-                          fontFamily: "var(--font-display)",
-                          fontSize: 11,
-                          fontWeight: 700,
-                          color: isActiveWeek ? "#22C55E" : T.weekLabel,
-                        }}
-                      >
-                        W{wi + 1}
-                      </span>
-                    </div>
-                  </td>
+                      W{wi + 1}
+                    </span>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
 
-                  {/* Series cells */}
-                  {filtered.map((s, si) => {
-                    const accent =
-                      CATEGORY_ACCENT[s.category ?? ""] ?? "#3B9EFF";
-                    const week = s.schedules?.[wi];
-                    const isColHovered = hoveredCol === si;
-                    const isCellHovered =
-                      hoveredCol === si && hoveredRow === wi;
-                    const isEmpty = !week;
-
-                    return (
-                      <td
-                        key={s.series_id}
-                        role={isEmpty ? undefined : "button"}
-                        tabIndex={isEmpty ? undefined : 0}
-                        aria-label={
-                          isEmpty
-                            ? undefined
-                            : `Week ${wi + 1}, ${s.series_name}: ${week?.track?.track_name ?? "Track"}`
-                        }
-                        onKeyDown={(e) => {
-                          if (!isEmpty && (e.key === "Enter" || e.key === " ")) {
-                            e.preventDefault();
-                            onSeriesClick(s);
-                          }
-                        }}
-                        onClick={() => !isEmpty && onSeriesClick(s)}
+          <tbody>
+            {filtered.map((s, si) => {
+              const accent = CATEGORY_ACCENT[s.category ?? ""] ?? "#3B9EFF";
+              const isHoveredRow = hoveredRow === si;
+              const newCategory =
+                si === 0 || filtered[si - 1].category !== s.category;
+              return (
+                <Fragment key={s.series_id}>
+                  {newCategory && !activeCategory && (
+                    <tr>
+                      <th
+                        scope="rowgroup"
                         style={{
-                          borderRight: `1px solid ${T.border}`,
+                          position: "sticky",
+                          left: 0,
+                          zIndex: 10,
+                          padding: "10px 12px 6px",
+                          background: T.tableBg,
                           borderBottom: `1px solid ${T.border}`,
-                          padding: "7px 10px",
-                          background:
-                            isCellHovered && !isEmpty
-                              ? T.cellHover
-                              : isColHovered
-                                ? T.colHover
-                                : isActiveWeek
-                                  ? `${accent}08`
-                                  : "transparent",
-                          cursor: isEmpty ? "default" : "pointer",
-                          transition: "background 0.1s",
-                          verticalAlign: "middle",
+                          textAlign: "left",
                         }}
                       >
-                        {isEmpty ? (
-                          <span style={{ color: T.textFaint, fontSize: 11 }}>
-                            —
-                          </span>
-                        ) : (
-                          <div
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 6,
+                            fontFamily: "var(--font-display)",
+                            fontSize: 10,
+                            fontWeight: 700,
+                            letterSpacing: "0.12em",
+                            textTransform: "uppercase",
+                            color: accent,
+                          }}
+                        >
+                          <span
                             style={{
-                              display: "flex",
-                              alignItems: "flex-start",
-                              gap: 6,
+                              width: 6,
+                              height: 6,
+                              borderRadius: "50%",
+                              background: accent,
                             }}
-                          >
-                            {isActiveWeek ? (
-                              <span
-                                style={{
-                                  width: 7,
-                                  height: 7,
-                                  borderRadius: "50%",
-                                  background: "#22C55E",
-                                  flexShrink: 0,
-                                  marginTop: 3,
-                                  boxShadow: "0 0 5px #22C55E",
-                                }}
-                              />
-                            ) : (
-                              <Flag
-                                size={10}
-                                strokeWidth={1.8}
-                                color={T.configName}
-                                style={{ flexShrink: 0, marginTop: 3 }}
-                              />
-                            )}
+                          />
+                          {CATEGORY_STYLES[s.category ?? ""]?.label ?? s.category ?? t.catRoad}
+                        </span>
+                      </th>
+                      <td
+                        colSpan={maxWeeks}
+                        style={{
+                          background: T.tableBg,
+                          borderBottom: `1px solid ${T.border}`,
+                        }}
+                      />
+                    </tr>
+                  )}
+                  <tr
+                    onMouseEnter={() => setHoveredRow(si)}
+                    onMouseLeave={() => setHoveredRow(null)}
+                    onClick={() => onSeriesClick(s)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    {/* Series name — sticky left */}
+                    <th
+                      scope="row"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={s.series_name}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          onSeriesClick(s);
+                        }
+                      }}
+                      style={{
+                        position: "sticky",
+                        left: 0,
+                        zIndex: 10,
+                        background: isHoveredRow ? T.rowHoverSolid : T.stickyBg,
+                        borderRight: `1px solid ${T.borderStrong}`,
+                        borderBottom: `1px solid ${T.border}`,
+                        borderLeft: `3px solid ${accent}`,
+                        padding: "8px 12px",
+                        textAlign: "left",
+                        fontWeight: "normal",
+                      }}
+                    >
+                      <span
+                        title={s.series_name}
+                        style={{
+                          display: "-webkit-box",
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: "vertical",
+                          overflow: "hidden",
+                          fontFamily: "var(--font-body)",
+                          fontWeight: 700,
+                          fontSize: isMobile ? 12 : 13,
+                          lineHeight: 1.25,
+                          color: T.text,
+                        }}
+                      >
+                        {displaySeriesName(s.series_name)}
+                      </span>
+                    </th>
+
+                    {Array.from({ length: maxWeeks }).map((_, wi) => {
+                      const week = s.schedules?.[wi];
+                      const isActiveWeek = currentWeek === wi;
+                      const isEmpty = !week;
+                      return (
+                        <td
+                          key={wi}
+                          title={
+                            isEmpty
+                              ? undefined
+                              : `${t.calendarWeek} ${wi + 1} · ${week?.track?.track_name ?? ""}${week?.track?.config_name ? ` (${week.track.config_name})` : ""}`
+                          }
+                          style={{
+                            borderRight: `1px solid ${T.border}`,
+                            borderBottom: `1px solid ${T.border}`,
+                            padding: "7px 8px",
+                            background: isActiveWeek
+                              ? "rgba(34,197,94,0.08)"
+                              : isHoveredRow
+                                ? T.rowHover
+                                : "transparent",
+                            verticalAlign: "middle",
+                          }}
+                        >
+                          {isEmpty ? (
+                            <span style={{ color: T.textFaint, fontSize: 11 }}>—</span>
+                          ) : (
                             <div style={{ minWidth: 0 }}>
                               <div
                                 style={{
-                                  fontSize: isMobile ? 10 : 12,
+                                  fontSize: isMobile ? 11 : 12,
                                   fontWeight: isActiveWeek ? 700 : 500,
                                   color: isActiveWeek ? T.text : T.trackName,
                                   whiteSpace: "nowrap",
@@ -503,7 +450,7 @@ export default function CalendarView({
                               {week.track?.config_name && (
                                 <div
                                   style={{
-                                    fontSize: isMobile ? 9 : 10,
+                                    fontSize: 10,
                                     color: T.configName,
                                     marginTop: 1,
                                     whiteSpace: "nowrap",
@@ -515,12 +462,12 @@ export default function CalendarView({
                                 </div>
                               )}
                             </div>
-                          </div>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                </Fragment>
               );
             })}
           </tbody>

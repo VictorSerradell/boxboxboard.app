@@ -1,7 +1,7 @@
 'use client';
 // /app/page.tsx — BoxBoxBoard main page
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Info, Coffee, Heart, LayoutGrid, LayoutList, CalendarClock, MapPin, Users, ExternalLink, ChevronDown, User, Menu, X as XIcon } from 'lucide-react';
 import SeriesCard from '../components/SeriesCard';
 import FiltersBar from '../components/FiltersBar';
@@ -91,6 +91,18 @@ export default function HomePage() {
   const [seriesLogos, setSeriesLogos]     = useState<Record<number, string>>({});
   const [loading, setLoading]             = useState(true);
   const [headerHeight, setHeaderHeight]   = useState(108);
+  // The fixed filters block changes height (e.g. "More filters" opens a
+  // second row), so keep the spacer below it in sync.
+  const filtersRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = filtersRef.current;
+    if (!el) return;
+    const update = () => setHeaderHeight(el.offsetHeight);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [favorites, setFavorites]         = useState<number[]>([]);
   const [user, setUser]                   = useState<AppUser | null>(null);
   const [showLogin, setShowLogin]         = useState(false);
@@ -798,9 +810,7 @@ export default function HomePage() {
 
       {/* ── FILTERS ─────────────────────────────────────────── */}
       <div
-        ref={(el) => {
-          if (el) setHeaderHeight(el.offsetHeight);
-        }}
+        ref={filtersRef}
         style={{ position: "fixed", top: 64, left: 0, right: 0, zIndex: 900 }}
       >
         <FiltersBar

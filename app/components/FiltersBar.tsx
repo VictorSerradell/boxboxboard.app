@@ -9,6 +9,7 @@ import {
   Search,
   SlidersHorizontal,
   X,
+  ChevronDown,
 } from "lucide-react";
 import type {
   FilterState,
@@ -64,6 +65,7 @@ function FiltersBar({
   const { t } = useT();
   const isMobile = useIsMobile();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     if (drawerOpen) {
@@ -211,16 +213,16 @@ function FiltersBar({
     );
   }
 
-  // Shared filters content
-  const filtersContent = (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        flexWrap: "wrap",
-      }}
-    >
+  const rowStyle: React.CSSProperties = {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    flexWrap: "wrap",
+  };
+
+  // Main row: category chips (the filter people use most)
+  const categoryChips = (
+    <div style={rowStyle}>
       {/* Type */}
       <span
         style={{
@@ -254,16 +256,13 @@ function FiltersBar({
         </div>
       ))}
 
-      <div
-        style={{
-          width: 1,
-          height: 22,
-          background: T.divider,
-          flexShrink: 0,
-          margin: "0 2px",
-        }}
-      />
+    </div>
+  );
 
+  // Secondary filters: licence, setup/status, favourites, owned, my licence.
+  // Desktop shows them in a collapsible row behind "More filters".
+  const secondaryFilters = (
+    <div style={rowStyle}>
       {/* License */}
       <span
         style={{
@@ -355,36 +354,6 @@ function FiltersBar({
         ),
       })}
 
-      {hasActiveFilters && (
-        <button
-          onClick={reset}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 5,
-            padding: "5px 12px",
-            borderRadius: 20,
-            border: "1px solid transparent",
-            background: "transparent",
-            color: T.resetColor,
-            fontSize: 13,
-            fontWeight: 600,
-            fontFamily: "var(--font-body)",
-            cursor: "pointer",
-          }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLElement).style.color = "#EF4444";
-            (e.currentTarget as HTMLElement).style.borderColor =
-              "rgba(239,68,68,0.25)";
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLElement).style.color = T.resetColor;
-            (e.currentTarget as HTMLElement).style.borderColor = "transparent";
-          }}
-        >
-          <RotateCcw size={11} /> {t.filterReset}
-        </button>
-      )}
 
       {/* My License selector */}
       {autoLicense === undefined && (
@@ -509,9 +478,56 @@ function FiltersBar({
           );
         })()}
 
+    </div>
+  );
+
+  const resetButton = (
+    <>
+      {hasActiveFilters && (
+        <button
+          onClick={reset}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 5,
+            padding: "5px 12px",
+            borderRadius: 20,
+            border: "1px solid transparent",
+            background: "transparent",
+            color: T.resetColor,
+            fontSize: 13,
+            fontWeight: 600,
+            fontFamily: "var(--font-body)",
+            cursor: "pointer",
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.color = "#EF4444";
+            (e.currentTarget as HTMLElement).style.borderColor =
+              "rgba(239,68,68,0.25)";
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.color = T.resetColor;
+            (e.currentTarget as HTMLElement).style.borderColor = "transparent";
+          }}
+        >
+          <RotateCcw size={11} /> {t.filterReset}
+        </button>
+      )}
+    </>
+  );
+
+  const secondaryCount =
+    safeFilters.licenses.length +
+    safeFilters.statuses.length +
+    (safeFilters.favoritesOnly ? 1 : 0) +
+    (safeFilters.ownedOnly ? 1 : 0) +
+    (autoLicense === undefined && safeFilters.myLicense !== null ? 1 : 0);
+
+  const searchBox = (
+    <>
       {/* Search — desktop only inline */}
       {!isMobile && (
-        <div style={{ position: "relative", marginLeft: "auto" }}>
+        <div style={{ position: "relative", flexShrink: 0 }}>
           <Search
             size={13}
             style={{
@@ -557,7 +573,7 @@ function FiltersBar({
           />
         </div>
       )}
-    </div>
+    </>
   );
 
   // ── Mobile: compact bar + drawer ─────────────────────────────
@@ -623,7 +639,7 @@ function FiltersBar({
           </div>
           <button
             onClick={() => setDrawerOpen(true)}
-            aria-label="Filter series"
+            aria-label={t.filtersTitle}
             style={{
               display: "flex",
               alignItems: "center",
@@ -681,7 +697,7 @@ function FiltersBar({
             <div
               role="dialog"
               aria-modal="true"
-              aria-label="Filter series"
+              aria-label={t.filtersTitle}
               style={{
                 position: "fixed",
                 bottom: 0,
@@ -712,11 +728,11 @@ function FiltersBar({
                     color: "var(--text-primary)",
                   }}
                 >
-                  Filters
+                  {t.filtersTitle}
                 </span>
                 <button
                   onClick={() => setDrawerOpen(false)}
-                  aria-label="Close filters"
+                  aria-label={t.close}
                   style={{
                     minWidth: 44,
                     minHeight: 44,
@@ -733,7 +749,11 @@ function FiltersBar({
                   <X size={18} />
                 </button>
               </div>
-              {filtersContent}
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                {categoryChips}
+                {secondaryFilters}
+                {resetButton}
+              </div>
             </div>
           </>
         )}
@@ -750,10 +770,74 @@ function FiltersBar({
         background: T.barBg,
         backdropFilter: "blur(20px)",
         borderBottom: `1px solid ${T.barBorder}`,
-        padding: "10px 24px",
+        padding: "8px 24px",
       }}
     >
-      {filtersContent}
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        {searchBox}
+        <div style={{ flex: 1, minWidth: 0 }}>{categoryChips}</div>
+        {resetButton}
+        <button
+          onClick={() => setMoreOpen((v) => !v)}
+          aria-expanded={moreOpen}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 7,
+            padding: "7px 14px",
+            borderRadius: 10,
+            border: `1px solid ${moreOpen || secondaryCount > 0 ? "rgba(232,0,45,0.45)" : T.searchBorder}`,
+            background: moreOpen ? "rgba(232,0,45,0.08)" : "transparent",
+            color: moreOpen || secondaryCount > 0 ? "var(--accent)" : T.groupLabel,
+            fontFamily: "var(--font-body)",
+            fontWeight: 700,
+            fontSize: 13,
+            cursor: "pointer",
+            whiteSpace: "nowrap",
+            flexShrink: 0,
+          }}
+        >
+          <SlidersHorizontal size={14} />
+          {t.moreFilters}
+          {secondaryCount > 0 && (
+            <span
+              style={{
+                minWidth: 18,
+                height: 18,
+                padding: "0 5px",
+                borderRadius: 9,
+                background: "var(--accent)",
+                color: "#fff",
+                fontSize: 11,
+                fontWeight: 800,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {secondaryCount}
+            </span>
+          )}
+          <ChevronDown
+            size={14}
+            style={{
+              transform: moreOpen ? "rotate(180deg)" : "none",
+              transition: "transform 0.15s",
+            }}
+          />
+        </button>
+      </div>
+      {moreOpen && (
+        <div
+          style={{
+            marginTop: 8,
+            paddingTop: 8,
+            borderTop: `1px solid ${T.divider}`,
+          }}
+        >
+          {secondaryFilters}
+        </div>
+      )}
     </div>
   );
 }

@@ -27,6 +27,9 @@ export interface Translations {
   filterFavorites: string;
   filterOwned: string;
   filterReset: string;
+  moreFilters: string;
+  filtersTitle: string;
+  close: string;
   searchPlaceholder: string;
   trackRotation: string;
   moreWeeks: (n: number) => string;
@@ -188,6 +191,9 @@ const translations: Record<Lang, Translations> = {
     filterFavorites: "Favorites",
     filterOwned: "Owned",
     filterReset: "Reset",
+    moreFilters: "More filters",
+    filtersTitle: "Filters",
+    close: "Close",
     searchPlaceholder: "Search series...",
     // Series card
     trackRotation: "Track Rotation",
@@ -425,6 +431,9 @@ const translations: Record<Lang, Translations> = {
     filterFavorites: "Favoritos",
     filterOwned: "Propios",
     filterReset: "Limpiar",
+    moreFilters: "Más filtros",
+    filtersTitle: "Filtros",
+    close: "Cerrar",
     searchPlaceholder: "Buscar series...",
     // Series card
     trackRotation: "Rotación de circuitos",

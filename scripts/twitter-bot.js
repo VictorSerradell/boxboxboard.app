@@ -8,6 +8,14 @@
 //   BBB_API_URL   BoxBoxBoard base URL (default https://www.boxboxboard.app)
 //   DRY_RUN=true  print the tweet without posting it (no keys needed)
 //   BOT_DAY       force the day of week (0-6, UTC) to test Tuesday/Friday logic
+//
+// Weeks: the API gives race_week 0-indexed (0 = Week 1). Logs and tweets both
+// show the 1-indexed number people see in iRacing.
+//
+// Real data: without an iRacing session the site only has demo series, with
+// made-up tracks. Those are dropped, and any tweet that names tracks is only
+// sent when real series for the current season are available. Otherwise the
+// bot sends a tweet that names no tracks, or nothing.
 
 "use strict";
 
@@ -41,6 +49,7 @@ async function loadCurrentSeason() {
     year: data.season_year,
     quarter: data.season_quarter,
     week: data.race_week, // 0-indexed, null outside the 12 race weeks
+    source: data.source ?? "unknown", // "iracing" or "rule" (calendar fallback)
   };
 }
 
@@ -51,8 +60,16 @@ async function fetchRealSeries(year, quarter) {
     `/api/iracing/series-seasons?season_year=${year}&season_quarter=${quarter}`,
   );
   const all = Array.isArray(data) ? data : [];
-  const real = all.filter((s) => !s.is_demo);
-  console.log(`Series: ${all.length} received, ${real.length} real`);
+  const real = all.filter(
+    (s) =>
+      !s.is_demo &&
+      (s.season_year === undefined || Number(s.season_year) === Number(year)) &&
+      (s.season_quarter === undefined || Number(s.season_quarter) === Number(quarter)),
+  );
+  console.log(
+    `Series: ${all.length} received, ${real.length} real for ${year} S${quarter}` +
+      (real.length ? "" : " (demo data only: tweets will not name tracks)"),
+  );
   return real;
 }
 
@@ -202,14 +219,32 @@ async function postTweet(text) {
   }
 }
 
+// Picks the tweet for the day. Only Tuesday, the day the week changes, may
+// announce that a week "is LIVE". Tweets that name tracks need real series.
+function chooseTweet(day, season, series) {
+  if (day === 2) {
+    if (season.week === 0) return newSeasonTweet(season);
+    if (season.week % 2 === 1) return trackFactTweet(findTrackFact(series, season.week));
+    return weekChangeTweet(season, series);
+  }
+  // Friday (and manual runs on other days): weekend highlight with real
+  // tracks, or else a track fact that does not claim to be about this week.
+  return weeklyHighlightTweet(season, series) ?? trackFactTweet(findTrackFact([], season.week));
+}
+
+function validWeek(week) {
+  return Number.isInteger(week) && week >= 0 && week < 12;
+}
+
 async function main() {
   const day = process.env.BOT_DAY ? Number(process.env.BOT_DAY) : new Date().getUTCDay();
   const season = await loadCurrentSeason();
+  const weekLabel = validWeek(season.week) ? `week ${season.week + 1} of 12` : "no race week";
   console.log(
-    `Bot start | day ${day} | ${season.year} S${season.quarter} | week ${season.week}${DRY_RUN ? " | DRY RUN" : ""}`,
+    `Bot start | day ${day} | ${season.year} S${season.quarter} | ${weekLabel} | season source: ${season.source}${DRY_RUN ? " | DRY RUN" : ""}`,
   );
 
-  if (season.week === null || season.week === undefined) {
+  if (!validWeek(season.week)) {
     console.log("Outside the 12 race weeks, no tweet today.");
     return;
   }
@@ -218,20 +253,10 @@ async function main() {
   try {
     series = await fetchRealSeries(season.year, season.quarter);
   } catch (err) {
-    console.error("Could not fetch series, using generic tweets:", err.message);
+    console.error("Could not fetch series, tweets will not name tracks:", err.message);
   }
 
-  let text = null;
-  if (day === 2) {
-    // Tuesday: week change
-    if (season.week === 0) text = newSeasonTweet(season);
-    else if (season.week % 2 === 1) text = trackFactTweet(findTrackFact(series, season.week));
-    else text = weekChangeTweet(season, series);
-  } else if (day === 5) {
-    // Friday: weekend highlight
-    text = weeklyHighlightTweet(season, series);
-  }
-  text ??= weekChangeTweet(season, series);
+  const text = chooseTweet(day, season, series);
 
   console.log(`📝 Tweet (${text.length} chars):\n${text}\n`);
   if (DRY_RUN) {
@@ -241,7 +266,11 @@ async function main() {
   await postTweet(text);
 }
 
-main().catch((err) => {
-  console.error("💥 Bot failed:", err.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error("💥 Bot failed:", err.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { chooseTweet, weekChangeTweet, weeklyHighlightTweet };
